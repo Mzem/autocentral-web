@@ -205,7 +205,7 @@ export default function CarPostsFeed({
   // A relevance search (make/model/text) surfaces only the last 4 months by
   // default; "broaden" lifts that freshness window. `freshnessLimited` reflects
   // the query that produced the CURRENT results (so the note/button match them).
-  const [broaden, setBroaden] = useState(false)
+  const [broaden, setBroaden] = useState(initialFilters?.broaden || false)
   const [freshnessLimited, setFreshnessLimited] = useState(false)
 
   const searchDivRef = useRef<HTMLDivElement | null>(null)
@@ -257,6 +257,13 @@ export default function CarPostsFeed({
     fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
       .then((newPosts) => {
+        // Nothing in the last 4 months for this search (e.g. "gts"): look in
+        // every listing right away instead of showing an empty page.
+        if (relevance && !broadenArg && page === 1 && newPosts.length === 0) {
+          setBroaden(true)
+          fetchPosts(1, true)
+          return
+        }
         if (page === 1) setPosts(newPosts)
         else setPosts([...posts, ...newPosts])
         setHasMore(newPosts.length !== 0)

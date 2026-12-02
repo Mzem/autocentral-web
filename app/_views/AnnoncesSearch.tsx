@@ -22,6 +22,12 @@ export default async function AnnoncesSearch({
   let initialPosts: CarPostListItem[] = []
   try {
     initialPosts = await getCarPosts(filters, 0)
+    // Nothing in the last 4 months for this text search: widen to every
+    // listing (the feed then keeps paging with the widened window).
+    if (initialPosts.length === 0 && filters.q?.trim() && !filters.broaden) {
+      filters.broaden = true
+      initialPosts = await getCarPosts(filters, 0)
+    }
   } catch {
     initialPosts = []
   }

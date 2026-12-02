@@ -170,7 +170,7 @@ export function generateCarPostsQueryParams(
   if (filters.exchange) qp += '&exchange=true'
   if (filters.leasing) qp += '&leasing=true'
   if (filters.fcr) qp += '&fcr=true'
-  if (filters.q) qp += `&q=${filters.q}`
+  if (filters.q) qp += `&q=${encodeURIComponent(filters.q)}`
   if (filters.broaden) qp += '&broaden=true'
   if (filters.includeHidden) qp += '&includeHidden=true'
   if (filters.authKey) qp += `&authKey=${encodeURIComponent(filters.authKey)}`
