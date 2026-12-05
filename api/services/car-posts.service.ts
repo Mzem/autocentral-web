@@ -12,6 +12,7 @@ import { CarModel } from './car-model.service'
 import { ApiError } from '../httpClient'
 import { Color, Fuel, InteriorType } from '../../app/types'
 import { withTcContact } from './tc-contact'
+import type { NewVersionSummary } from './new-cars.service'
 
 export interface CarPostListItem {
   id: string
@@ -93,6 +94,8 @@ export interface CarPost {
   isExpired: boolean | undefined
   isOnBehalf: boolean | undefined
   similar: CarPostListItem[] | undefined
+  /** The new car it was ("Voir le modèle neuf"), when matched. */
+  newVersion?: NewVersionSummary
 }
 
 export interface GetCarPostsFilters {

@@ -8,7 +8,8 @@ import {
   faCircleCheck,
   faGavel,
   faMagnifyingGlass,
-  faStar
+  faStar,
+  faCarSide
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { getAuctions } from '../../api/services/auctions.service'
@@ -59,6 +60,21 @@ function OtherSellersLink() {
     </Link>
   )
 }
+
+// A few brands to illustrate the new-car entry (local logos, no API call: the
+// home is ISR and must not depend on the catalogue being up).
+const NEW_CAR_TEASER_MAKES = [
+  ['peugeot', 'Peugeot'],
+  ['volkswagen', 'Volkswagen'],
+  ['kia', 'Kia'],
+  ['hyundai', 'Hyundai'],
+  ['renault', 'Renault'],
+  ['toyota', 'Toyota'],
+  ['chery', 'Chery'],
+  ['mg', 'MG'],
+  ['byd', 'BYD'],
+  ['geely', 'Geely']
+] as const
 
 /** Every listing of one seller that is neither hidden nor sold. */
 async function getAvailablePosts(
@@ -165,6 +181,41 @@ export default async function AutocentralHome() {
           <div className='mt-12 flex justify-center lg:mt-16'>
             <OtherSellersLink />
           </div>
+        </div>
+      </section>
+
+      {/* ───────── Véhicules neufs (juste avant le footer) ───────── */}
+      <section className='bg-black text-white'>
+        <div className='mx-auto flex w-[92%] flex-col items-start gap-6 py-10 xl:max-w-6xl lg:flex-row lg:items-center lg:justify-between lg:py-14'>
+          <div className='max-w-xl'>
+            <h2 className='inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand-400'>
+              <FontAwesomeIcon icon={faCarSide} className='h-4 w-4' />
+              Prix du neuf
+            </h2>
+            <p className='mt-3 text-xl font-extrabold tracking-tight lg:text-2xl'>
+              Toutes les voitures neuves vendues en Tunisie, avec leur prix et
+              son évolution.
+            </p>
+            <ul className='mt-5 flex flex-wrap items-center gap-x-5 gap-y-3'>
+              {NEW_CAR_TEASER_MAKES.map(([id, name]) => (
+                <li key={id}>
+                  <img
+                    src={`/car-makes/${id}.svg`}
+                    alt={name}
+                    loading='lazy'
+                    className='h-7 w-auto brightness-0 invert opacity-60 lg:h-8'
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link
+            href='/neuf'
+            className='inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-black transition-colors hover:bg-white/85 lg:text-base'
+          >
+            Voir les véhicules neufs
+            <FontAwesomeIcon icon={faArrowRight} className='h-3.5 w-3.5' />
+          </Link>
         </div>
       </section>
     </>

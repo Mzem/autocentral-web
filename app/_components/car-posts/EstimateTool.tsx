@@ -145,7 +145,8 @@ export default function EstimateTool({
       const res = await fetch('/api/car-posts/' + qp)
       const posts: CarPostListItem[] = await res.json()
       setSimilar(
-        (Array.isArray(posts) ? posts : []).filter((p) => p.image).slice(0, 6)
+        // Up to 10 comparables (the page holds 20 results).
+        (Array.isArray(posts) ? posts : []).filter((p) => p.image).slice(0, 10)
       )
     } catch {
       setEstimate({ enough: false, sampleSize: 0 })

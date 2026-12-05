@@ -1,0 +1,133 @@
+import { apiGet } from '../apiClient'
+import { ApiError } from '../httpClient'
+
+/** New-car catalogue ("prix du neuf"), from automobile.tn + price history. */
+export interface NewCarMake {
+  id: string
+  name: string
+  logo?: string
+  carMakeId?: string
+  isChinese: boolean
+  nbModels: number
+  minPrice?: number
+}
+
+export interface NewCarModel {
+  id: string
+  slug: string
+  name: string
+  image?: string
+  minPrice?: number
+  isAvailable: boolean
+  nbVersions: number
+  firstYear?: number
+  lastYear?: number
+}
+
+export interface NewCarPricePoint {
+  date: string
+  price: number
+}
+
+export interface NewCarVersion {
+  id: string
+  slug: string
+  name: string
+  price?: number
+  isAvailable: boolean
+  image?: string
+  fuel?: string
+  gearbox?: string
+  body?: string
+  cv?: number
+  hp?: number
+  cc?: number
+  transmission?: string
+  doors?: number
+  seats?: number
+  url?: string
+  specs?: Record<string, Record<string, string>>
+  prices: NewCarPricePoint[]
+}
+
+export interface NewCarMakeDetail {
+  make: NewCarMake
+  models: NewCarModel[]
+}
+
+export interface NewCarModelDetail {
+  make: NewCarMake
+  model: NewCarModel
+  versions: NewCarVersion[]
+  nbUsedPosts: number
+}
+
+/** Shown on a used listing: the new car it was. */
+export interface NewVersionSummary {
+  id: string
+  name: string
+  makeId: string
+  makeName: string
+  modelSlug: string
+  modelName: string
+  image?: string
+  price?: number
+  isAvailable: boolean
+  priceAtYear?: { year: number; price: number }
+}
+
+// The catalogue changes once a night: an hour of cache is plenty.
+const CACHE_SECONDS = 3600
+
+// Errors are NOT turned into an empty list: the pages are ISR, and a failed
+// regeneration keeps serving the last good page instead of caching an empty one.
+export async function getNewCarMakes(): Promise<NewCarMake[]> {
+  const { content } = await apiGet<NewCarMake[]>(
+    'new-cars/makes',
+    CACHE_SECONDS
+  )
+  return Array.isArray(content) ? content : []
+}
+
+export async function getNewCarMake(
+  makeId: string
+): Promise<NewCarMakeDetail | undefined> {
+  try {
+    const { content } = await apiGet<NewCarMakeDetail>(
+      `new-cars/makes/${encodeURIComponent(makeId)}`,
+      CACHE_SECONDS
+    )
+    return content
+  } catch (e) {
+    if (e instanceof ApiError && e.statusCode === 404) return undefined
+    throw e
+  }
+}
+
+export async function getNewCarModel(
+  makeId: string,
+  modelSlug: string
+): Promise<NewCarModelDetail | undefined> {
+  try {
+    const { content } = await apiGet<NewCarModelDetail>(
+      `new-cars/makes/${encodeURIComponent(makeId)}/models/${encodeURIComponent(
+        modelSlug
+      )}`,
+      CACHE_SECONDS
+    )
+    return content
+  } catch (e) {
+    if (e instanceof ApiError && e.statusCode === 404) return undefined
+    throw e
+  }
+}
+
+/** Local SVG logo when we have one, else the catalogue's. */
+export function makeLogo(
+  make: Pick<NewCarMake, 'carMakeId' | 'logo'>,
+  localIds: Set<string>
+): string | undefined {
+  if (make.carMakeId && localIds.has(make.carMakeId))
+    return `/car-makes/${make.carMakeId}.svg`
+  return make.logo
+}

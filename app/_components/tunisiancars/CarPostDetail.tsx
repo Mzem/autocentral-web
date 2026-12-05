@@ -13,10 +13,12 @@ import {
   faOilCan,
   faPhone,
   faShareNodes,
-  faShop
+  faShop,
+  faChevronRight
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { CarPost } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import EstimateButton from '../car-posts/EstimateButton'
@@ -373,6 +375,59 @@ function Content({ post }: { post: CarPost }) {
             ))}
           </p>
         </>
+      )
+    })
+  }
+
+  // The new car it was: a compact link, smaller than a similar-car card.
+  const newVersion = !isTunisianCars ? post.newVersion : undefined
+  if (newVersion) {
+    bands.push({
+      key: 'new-version',
+      dark: false,
+      node: (
+        <Link
+          href={`/neuf/${newVersion.makeId}/${
+            newVersion.modelSlug
+          }?v=${encodeURIComponent(newVersion.id)}`}
+          className='group flex items-center gap-3 rounded-xl bg-ink-50 p-2.5 pr-4 ring-1 ring-ink-100 transition-colors hover:bg-ink-100 hover:ring-ink-200'
+        >
+          <span className='flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white'>
+            {newVersion.image ? (
+              <img
+                src={newVersion.image}
+                alt=''
+                loading='lazy'
+                className='max-h-full max-w-full object-contain'
+              />
+            ) : null}
+          </span>
+          <span className='min-w-0 flex-1'>
+            <span className='block text-sm font-bold text-ink-950'>
+              Voir le modèle neuf
+            </span>
+            <span className='block truncate text-xs text-ink-600'>
+              {newVersion.makeName} {newVersion.modelName} {newVersion.name}
+            </span>
+            {(newVersion.priceAtYear || newVersion.price) && (
+              <span className='block text-xs font-semibold text-ink-800'>
+                {newVersion.priceAtYear
+                  ? `Neuve en ${newVersion.priceAtYear.year} : ${dotNumber(
+                      newVersion.priceAtYear.price
+                    )} DT`
+                  : `${
+                      newVersion.isAvailable
+                        ? 'Neuve aujourd’hui'
+                        : 'Dernier prix neuf'
+                    } : ${dotNumber(newVersion.price)} DT`}
+              </span>
+            )}
+          </span>
+          <FontAwesomeIcon
+            icon={faChevronRight}
+            className='h-3.5 w-3.5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5'
+          />
+        </Link>
       )
     })
   }
