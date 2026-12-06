@@ -11,6 +11,7 @@ import {
   sharpImage
 } from '../../../../../api/services/new-cars.service'
 import NewCarVersions from '../../../../_components/new-cars/NewCarVersions'
+import PriceHistoryChart from '../../../../_components/new-cars/PriceHistoryChart'
 import {
   DiscontinuedBadge,
   HistoryBadge
@@ -51,6 +52,8 @@ export default async function NewCarModelPage({
   const detail = await getNewCarModel(params.makeId, params.modelSlug)
   if (!detail) notFound()
   const { make, model, versions, nbUsedPosts } = detail
+  const priceHistory = detail.priceHistory ?? []
+  const priceSources = detail.priceSources ?? []
   const fullName = `${make.name} ${model.name}`
 
   return (
@@ -80,6 +83,12 @@ export default async function NewCarModelPage({
                   ? model.minPrice
                     ? `À partir de ${dotNumber(model.minPrice)} DT`
                     : 'Prix sur demande'
+                  : model.firstYear && model.lastYear
+                  ? `Vendue neuve ${
+                      model.firstYear === model.lastYear
+                        ? `en ${model.firstYear}`
+                        : `de ${model.firstYear} à ${model.lastYear}`
+                    }`
                   : 'Plus vendue neuve'}
               </p>
               <p className='text-sm text-white/50'>
@@ -120,6 +129,27 @@ export default async function NewCarModelPage({
 
       <section className='bg-white text-ink-950'>
         <div className='mx-auto w-[92%] py-8 xl:max-w-6xl lg:py-12'>
+          {/* The model's "à partir de" price over the years, all sources
+              merged into this one sheet. */}
+          {priceHistory.length > 1 && (
+            <div className='mb-10 max-w-3xl'>
+              <h2 className='text-lg font-extrabold tracking-tight'>
+                Évolution du prix d&apos;appel
+              </h2>
+              <p className='mt-1 text-xs text-ink-500'>
+                Prix « à partir de » de la {fullName} neuve
+                {priceSources.length > 0
+                  ? ` · sources : ${priceSources.join(', ')}`
+                  : ''}
+              </p>
+              <div className='mt-3'>
+                <PriceHistoryChart
+                  points={priceHistory}
+                  ongoing={model.isAvailable}
+                />
+              </div>
+            </div>
+          )}
           <NewCarVersions
             versions={versions}
             initialVersionId={searchParams.v}

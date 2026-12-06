@@ -5,7 +5,8 @@ import {
   faCartShopping,
   faMagnifyingGlass,
   faCalculator,
-  faGavel
+  faGavel,
+  faCarSide
 } from '@fortawesome/free-solid-svg-icons'
 import { TC_MESSENGER_URL, TC_WHATSAPP_URL } from './site'
 
@@ -32,7 +33,7 @@ export const ADMIN_NAV_LINKS: NavLink[] = []
 
 /**
  * Autocentral (autocentral.tn) navigation: the search engine, the price
- * estimate and the auctions.
+ * estimate, the new-car prices and the auctions.
  */
 export const AC_NAV_LINKS: NavLink[] = [
   {
@@ -47,6 +48,7 @@ export const AC_NAV_LINKS: NavLink[] = [
     short: 'Estimer',
     icon: faCalculator
   },
+  { href: '/neuf', label: 'Prix du neuf', short: 'Neuf', icon: faCarSide },
   { href: '/encheres', label: 'Enchères', icon: faGavel }
 ]
 

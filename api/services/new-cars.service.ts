@@ -67,10 +67,16 @@ export interface NewCarModelDetail {
   make: NewCarMake
   model: NewCarModel
   versions: NewCarVersion[]
+  /** "À partir de" price over time, every source merged. */
+  priceHistory: NewCarPricePoint[]
+  priceSources: string[]
   nbUsedPosts: number
 }
 
-/** Shown on a used listing: the new car it was. */
+/**
+ * Shown on a used listing: the new car it was. `id` / `name` are empty when
+ * only the model is known (older car): the button opens the model sheet.
+ */
 export interface NewVersionSummary {
   id: string
   name: string

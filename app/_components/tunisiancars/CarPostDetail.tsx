@@ -388,9 +388,9 @@ function Content({ post }: { post: CarPost }) {
       dark: false,
       node: (
         <Link
-          href={`/neuf/${newVersion.makeId}/${
-            newVersion.modelSlug
-          }?v=${encodeURIComponent(newVersion.id)}`}
+          href={`/neuf/${newVersion.makeId}/${newVersion.modelSlug}${
+            newVersion.id ? `?v=${encodeURIComponent(newVersion.id)}` : ''
+          }`}
           className='group flex items-center gap-3 rounded-xl bg-ink-50 p-2.5 pr-4 ring-1 ring-ink-100 transition-colors hover:bg-ink-100 hover:ring-ink-200'
         >
           <span className='flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white'>
@@ -408,19 +408,24 @@ function Content({ post }: { post: CarPost }) {
               Voir le modèle neuf
             </span>
             <span className='block truncate text-xs text-ink-600'>
-              {newVersion.makeName} {newVersion.modelName} {newVersion.name}
+              {[newVersion.makeName, newVersion.modelName, newVersion.name]
+                .filter(Boolean)
+                .join(' ')}
             </span>
             {(newVersion.priceAtYear || newVersion.price) && (
               <span className='block text-xs font-semibold text-ink-800'>
+                {/* Model-only match: its "à partir de" price ("dès"). */}
                 {newVersion.priceAtYear
-                  ? `Neuve en ${newVersion.priceAtYear.year} : ${dotNumber(
-                      newVersion.priceAtYear.price
-                    )} DT`
+                  ? `Neuve en ${newVersion.priceAtYear.year} : ${
+                      newVersion.id ? '' : 'dès '
+                    }${dotNumber(newVersion.priceAtYear.price)} DT`
                   : `${
                       newVersion.isAvailable
                         ? 'Neuve aujourd’hui'
                         : 'Dernier prix neuf'
-                    } : ${dotNumber(newVersion.price)} DT`}
+                    } : ${newVersion.id ? '' : 'dès '}${dotNumber(
+                      newVersion.price
+                    )} DT`}
               </span>
             )}
           </span>
