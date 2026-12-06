@@ -6,7 +6,8 @@ import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import {
   getNewCarMake,
   makeLogo,
-  NewCarModel
+  NewCarModel,
+  sharpImage
 } from '../../../../api/services/new-cars.service'
 import { localCarMakeLogoIds } from '../../../_lib/carMakeLogos'
 import {
@@ -41,7 +42,7 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
       <span className='flex aspect-[16/10] items-center justify-center bg-gradient-to-b from-white/10 to-white/0 p-3'>
         {model.image ? (
           <img
-            src={model.image}
+            src={sharpImage(model.image)}
             alt=''
             loading='lazy'
             className='max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105'
@@ -58,7 +59,7 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
           </span>
         ) : model.hasHistory ? (
           <span>
-            <HistoryBadge />
+            <HistoryBadge short />
           </span>
         ) : null}
         <span className='text-xs text-white/60'>
@@ -130,7 +131,7 @@ export default async function NewCarsMakePage({
               </p>
             ) : (
               <p className='mt-1 flex items-center gap-2 text-sm text-white/60'>
-                <DiscontinuedBadge label='Marque discontinuée' />
+                <DiscontinuedBadge label='Marque arrêtée' />
                 Plus vendue neuve en Tunisie
               </p>
             )}

@@ -19,6 +19,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { sharpImage } from '../../../api/services/new-cars.service'
 import { CarPost } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import EstimateButton from '../car-posts/EstimateButton'
@@ -395,7 +396,7 @@ function Content({ post }: { post: CarPost }) {
           <span className='flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white'>
             {newVersion.image ? (
               <img
-                src={newVersion.image}
+                src={sharpImage(newVersion.image)}
                 alt=''
                 loading='lazy'
                 className='max-h-full max-w-full object-contain'

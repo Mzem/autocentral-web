@@ -6,7 +6,10 @@ import {
   faArrowUpRightFromSquare,
   faChevronDown
 } from '@fortawesome/free-solid-svg-icons'
-import type { NewCarVersion } from '../../../api/services/new-cars.service'
+import {
+  sharpImage,
+  type NewCarVersion
+} from '../../../api/services/new-cars.service'
 import { dotNumber } from '../../helpers'
 import PriceHistoryChart from './PriceHistoryChart'
 import { DiscontinuedBadge } from './NewCarBadges'
@@ -155,7 +158,7 @@ export default function NewCarVersions({
         <div className='flex flex-col gap-4 sm:flex-row sm:items-start'>
           {selected.image && (
             <img
-              src={selected.image}
+              src={sharpImage(selected.image)}
               alt=''
               className='w-full max-w-[14rem] shrink-0 self-center object-contain sm:self-start'
             />

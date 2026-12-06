@@ -6,7 +6,10 @@ import {
   faArrowLeft,
   faMagnifyingGlass
 } from '@fortawesome/free-solid-svg-icons'
-import { getNewCarModel } from '../../../../../api/services/new-cars.service'
+import {
+  getNewCarModel,
+  sharpImage
+} from '../../../../../api/services/new-cars.service'
 import NewCarVersions from '../../../../_components/new-cars/NewCarVersions'
 import {
   DiscontinuedBadge,
@@ -53,7 +56,7 @@ export default async function NewCarModelPage({
   return (
     <div className='min-h-screen w-full pt-14 lg:pt-16'>
       <section className='bg-black text-white'>
-        <div className='mx-auto w-[92%] py-6 xl:max-w-6xl lg:py-10'>
+        <div className='mx-auto w-[92%] py-5 xl:max-w-6xl lg:py-7'>
           <Link
             href={`/neuf/${make.id}`}
             className='inline-flex items-center gap-2 text-sm text-white/60 hover:text-white'
@@ -61,9 +64,9 @@ export default async function NewCarModelPage({
             <FontAwesomeIcon icon={faArrowLeft} className='h-3.5 w-3.5' />
             {make.name} neuve
           </Link>
-          <div className='mt-4 flex flex-col gap-6 md:flex-row md:items-center'>
+          <div className='mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6'>
             <div className='flex-1'>
-              <h1 className='text-3xl font-extrabold tracking-tight lg:text-5xl'>
+              <h1 className='text-2xl font-extrabold tracking-tight lg:text-4xl'>
                 {fullName}
               </h1>
               {(!model.isAvailable || model.hasHistory) && (
@@ -72,12 +75,12 @@ export default async function NewCarModelPage({
                   {model.hasHistory && <HistoryBadge />}
                 </p>
               )}
-              <p className='mt-2 text-lg text-white/75'>
+              <p className='mt-2 text-base text-white/75 lg:text-lg'>
                 {model.isAvailable
                   ? model.minPrice
                     ? `À partir de ${dotNumber(model.minPrice)} DT`
                     : 'Prix sur demande'
-                  : 'Plus commercialisée neuve'}
+                  : 'Plus vendue neuve'}
               </p>
               <p className='text-sm text-white/50'>
                 {versions.length} version{versions.length > 1 ? 's' : ''}
@@ -92,7 +95,7 @@ export default async function NewCarModelPage({
               {nbUsedPosts > 0 && (
                 <Link
                   href={`/annonces?q=${encodeURIComponent(fullName)}`}
-                  className='mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-white/85'
+                  className='mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-white/85'
                 >
                   <FontAwesomeIcon
                     icon={faMagnifyingGlass}
@@ -102,11 +105,13 @@ export default async function NewCarModelPage({
                 </Link>
               )}
             </div>
+            {/* The catalogue's largest picture is 800 px wide: shown at
+                ≤ 320 css px it stays sharp on retina screens. */}
             {model.image && (
               <img
-                src={model.image}
+                src={sharpImage(model.image)}
                 alt={fullName}
-                className='w-full max-w-md self-center object-contain md:w-1/2'
+                className='w-full max-w-[240px] shrink-0 self-center object-contain sm:max-w-[320px]'
               />
             )}
           </div>

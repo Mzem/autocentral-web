@@ -139,3 +139,14 @@ export function makeLogo(
     return `/car-makes/${make.carMakeId}.svg`
   return make.logo
 }
+
+/**
+ * automobile.tn serves each picture as "max" (316 px wide) and "big" (800 px,
+ * the largest): always use the big one so cards / headers stay sharp.
+ */
+export function sharpImage(url: string | undefined): string | undefined {
+  return url?.replace(
+    'catalogue.automobile.tn/max/',
+    'catalogue.automobile.tn/big/'
+  )
+}
