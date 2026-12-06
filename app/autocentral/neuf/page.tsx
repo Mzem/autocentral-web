@@ -5,6 +5,7 @@ import {
   makeLogo
 } from '../../../api/services/new-cars.service'
 import { localCarMakeLogoIds } from '../../_lib/carMakeLogos'
+import { DiscontinuedBadge } from '../../_components/new-cars/NewCarBadges'
 import { acPageMetadata } from '../../_lib/site-metadata'
 import { dotNumber } from '../../helpers'
 
@@ -66,12 +67,22 @@ export default async function NewCarsBrandsPage() {
                     <span className='text-xs font-bold leading-tight lg:text-sm'>
                       {make.name}
                     </span>
-                    <span className='text-[0.7rem] leading-tight text-ink-500'>
-                      {make.nbModels} modèle{make.nbModels > 1 ? 's' : ''}
-                      {make.minPrice
-                        ? ` · dès ${dotNumber(make.minPrice)} DT`
-                        : ''}
-                    </span>
+                    {make.isAvailable ? (
+                      <span className='text-[0.7rem] leading-tight text-ink-500'>
+                        {make.nbModels} modèle{make.nbModels > 1 ? 's' : ''}
+                        {make.minPrice
+                          ? ` · dès ${dotNumber(make.minPrice)} DT`
+                          : ''}
+                        {make.nbDiscontinued > 0 && (
+                          <span className='block'>
+                            + {make.nbDiscontinued} ancien
+                            {make.nbDiscontinued > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <DiscontinuedBadge tone='light' />
+                    )}
                   </Link>
                 </li>
               )

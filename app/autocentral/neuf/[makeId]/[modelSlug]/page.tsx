@@ -8,6 +8,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { getNewCarModel } from '../../../../../api/services/new-cars.service'
 import NewCarVersions from '../../../../_components/new-cars/NewCarVersions'
+import {
+  DiscontinuedBadge,
+  HistoryBadge
+} from '../../../../_components/new-cars/NewCarBadges'
 import { acPageMetadata } from '../../../../_lib/site-metadata'
 import { dotNumber } from '../../../../helpers'
 
@@ -62,6 +66,12 @@ export default async function NewCarModelPage({
               <h1 className='text-3xl font-extrabold tracking-tight lg:text-5xl'>
                 {fullName}
               </h1>
+              {(!model.isAvailable || model.hasHistory) && (
+                <p className='mt-2 flex flex-wrap gap-2'>
+                  {!model.isAvailable && <DiscontinuedBadge />}
+                  {model.hasHistory && <HistoryBadge />}
+                </p>
+              )}
               <p className='mt-2 text-lg text-white/75'>
                 {model.isAvailable
                   ? model.minPrice
@@ -71,6 +81,13 @@ export default async function NewCarModelPage({
               </p>
               <p className='text-sm text-white/50'>
                 {versions.length} version{versions.length > 1 ? 's' : ''}
+                {model.isAvailable && model.nbDiscontinuedVersions > 0
+                  ? ` dont ${model.nbDiscontinuedVersions} ancienne${
+                      model.nbDiscontinuedVersions > 1 ? 's' : ''
+                    } (plus vendue${
+                      model.nbDiscontinuedVersions > 1 ? 's' : ''
+                    })`
+                  : ''}
               </p>
               {nbUsedPosts > 0 && (
                 <Link

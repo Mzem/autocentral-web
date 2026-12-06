@@ -8,7 +8,12 @@ export interface NewCarMake {
   logo?: string
   carMakeId?: string
   isChinese: boolean
+  /** Models on sale today. */
   nbModels: number
+  /** Models no longer sold. */
+  nbDiscontinued: number
+  /** false = no longer sold new in Tunisia. */
+  isAvailable: boolean
   minPrice?: number
 }
 
@@ -20,6 +25,9 @@ export interface NewCarModel {
   minPrice?: number
   isAvailable: boolean
   nbVersions: number
+  nbDiscontinuedVersions: number
+  /** Older versions and/or several dated prices. */
+  hasHistory: boolean
   firstYear?: number
   lastYear?: number
 }

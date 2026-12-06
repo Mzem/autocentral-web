@@ -9,6 +9,10 @@ import {
   NewCarModel
 } from '../../../../api/services/new-cars.service'
 import { localCarMakeLogoIds } from '../../../_lib/carMakeLogos'
+import {
+  DiscontinuedBadge,
+  HistoryBadge
+} from '../../../_components/new-cars/NewCarBadges'
 import { acPageMetadata } from '../../../_lib/site-metadata'
 import { dotNumber } from '../../../helpers'
 
@@ -48,6 +52,15 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
       </span>
       <span className='flex flex-1 flex-col gap-1 p-3'>
         <span className='font-bold leading-tight'>{model.name}</span>
+        {!model.isAvailable ? (
+          <span>
+            <DiscontinuedBadge />
+          </span>
+        ) : model.hasHistory ? (
+          <span>
+            <HistoryBadge />
+          </span>
+        ) : null}
         <span className='text-xs text-white/60'>
           {model.isAvailable
             ? model.minPrice
@@ -63,6 +76,11 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
         </span>
         <span className='mt-auto text-[0.7rem] text-white/45'>
           {model.nbVersions} version{model.nbVersions > 1 ? 's' : ''}
+          {model.isAvailable && model.nbDiscontinuedVersions > 0
+            ? ` dont ${model.nbDiscontinuedVersions} ancienne${
+                model.nbDiscontinuedVersions > 1 ? 's' : ''
+              }`
+            : ''}
         </span>
       </span>
     </Link>
@@ -105,10 +123,17 @@ export default async function NewCarsMakePage({
             <h1 className='text-2xl font-extrabold tracking-tight lg:text-4xl'>
               {make.name} neuve
             </h1>
-            <p className='text-sm text-white/60'>
-              {onSale.length} modèle{onSale.length > 1 ? 's' : ''} en vente
-              {make.minPrice ? ` · dès ${dotNumber(make.minPrice)} DT` : ''}
-            </p>
+            {make.isAvailable ? (
+              <p className='text-sm text-white/60'>
+                {onSale.length} modèle{onSale.length > 1 ? 's' : ''} en vente
+                {make.minPrice ? ` · dès ${dotNumber(make.minPrice)} DT` : ''}
+              </p>
+            ) : (
+              <p className='mt-1 flex items-center gap-2 text-sm text-white/60'>
+                <DiscontinuedBadge label='Marque discontinuée' />
+                Plus vendue neuve en Tunisie
+              </p>
+            )}
           </div>
         </div>
 
@@ -122,8 +147,9 @@ export default async function NewCarsMakePage({
 
         {past.length > 0 && (
           <>
-            <h2 className='mt-12 text-lg font-bold lg:text-xl'>
+            <h2 className='mt-12 flex items-center gap-2 text-lg font-bold lg:text-xl'>
               Anciens modèles
+              <DiscontinuedBadge />
             </h2>
             <p className='mt-1 text-sm text-white/55'>
               Plus vendus neufs, avec leurs derniers prix connus.

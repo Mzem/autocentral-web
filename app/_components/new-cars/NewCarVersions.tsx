@@ -9,6 +9,16 @@ import {
 import type { NewCarVersion } from '../../../api/services/new-cars.service'
 import { dotNumber } from '../../helpers'
 import PriceHistoryChart from './PriceHistoryChart'
+import { DiscontinuedBadge } from './NewCarBadges'
+
+/** "2019 – 2022" from a version's dated prices. */
+function soldYears(version: NewCarVersion): string | null {
+  if (version.prices.length === 0) return null
+  const years = version.prices.map((p) => Number(p.date.slice(0, 4)))
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  return first === last ? `${first}` : `${first} – ${last}`
+}
 
 function keySpecs(version: NewCarVersion): string[] {
   return [
@@ -73,7 +83,23 @@ export default function NewCarVersions({
             : 'bg-ink-50 text-ink-900 hover:bg-ink-100'
         }`}
       >
-        <span className='font-semibold leading-tight'>{version.name}</span>
+        <span className='flex flex-col items-start gap-1'>
+          <span className='font-semibold leading-tight'>{version.name}</span>
+          {!version.isAvailable && (
+            <span className='flex items-center gap-1.5'>
+              <DiscontinuedBadge tone={active ? 'dark' : 'light'} />
+              {soldYears(version) && (
+                <span
+                  className={`text-[0.7rem] ${
+                    active ? 'text-white/60' : 'text-ink-500'
+                  }`}
+                >
+                  {soldYears(version)}
+                </span>
+              )}
+            </span>
+          )}
+        </span>
         <span
           className={`shrink-0 font-bold ${
             active ? 'text-white' : 'text-ink-950'
@@ -88,22 +114,33 @@ export default function NewCarVersions({
   return (
     <div className='grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'>
       <div>
-        <h2 className='text-lg font-extrabold tracking-tight'>
-          Versions ({versions.length})
-        </h2>
-        <ul className='mt-3 flex flex-col gap-2'>
-          {onSale.map((version) => (
-            <li key={version.id}>
-              <VersionButton version={version} />
-            </li>
-          ))}
-        </ul>
+        {onSale.length > 0 && (
+          <>
+            <h2 className='text-lg font-extrabold tracking-tight'>
+              Versions en vente ({onSale.length})
+            </h2>
+            <ul className='mt-3 flex flex-col gap-2'>
+              {onSale.map((version) => (
+                <li key={version.id}>
+                  <VersionButton version={version} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {past.length > 0 && (
           <>
-            <h3 className='mt-6 text-sm font-bold text-ink-600'>
-              Versions plus commercialisées
+            <h3
+              className={`flex items-center gap-2 text-lg font-extrabold tracking-tight ${
+                onSale.length > 0 ? 'mt-8' : ''
+              }`}
+            >
+              Anciennes versions ({past.length})
             </h3>
-            <ul className='mt-2 flex flex-col gap-2'>
+            <p className='mt-1 text-xs text-ink-500'>
+              Plus vendues neuves : derniers prix connus et historique.
+            </p>
+            <ul className='mt-3 flex flex-col gap-2'>
               {past.map((version) => (
                 <li key={version.id}>
                   <VersionButton version={version} />
@@ -127,6 +164,16 @@ export default function NewCarVersions({
             <h2 className='text-xl font-extrabold leading-tight tracking-tight'>
               {selected.name}
             </h2>
+            {!selected.isAvailable && (
+              <p className='mt-1.5 flex items-center gap-2'>
+                <DiscontinuedBadge tone='light' />
+                {soldYears(selected) && (
+                  <span className='text-xs text-ink-500'>
+                    Vendue neuve {soldYears(selected)}
+                  </span>
+                )}
+              </p>
+            )}
             <p className='mt-1 text-2xl font-black text-brand-600'>
               {selected.price
                 ? `${dotNumber(selected.price)} DT`
