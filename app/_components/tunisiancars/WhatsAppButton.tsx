@@ -2,6 +2,7 @@
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
+import { track } from '../../_lib/track'
 
 /** Pre-written WhatsApp message about a listing (cards + detail). */
 export function whatsappListingUrl(
@@ -22,11 +23,14 @@ export default function WhatsAppButton({
   whatsapp,
   title,
   postUrl,
+  postId,
   className
 }: {
   whatsapp: string
   title: string
   postUrl: string
+  /** Listing the message is about (click tracking). */
+  postId: string
   className?: string
 }) {
   const digits = whatsapp.replace(/\D/g, '')
@@ -37,6 +41,7 @@ export default function WhatsAppButton({
       onClick={(e) => {
         e.preventDefault()
         e.stopPropagation()
+        track('whatsapp', { postId })
         window.open(
           whatsappListingUrl(digits, title, postUrl),
           '_blank',

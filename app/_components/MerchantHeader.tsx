@@ -11,6 +11,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { Merchant } from '../../api/services/merchants.service'
 import { dotNumber } from '../helpers'
+import { track } from '../_lib/track'
 
 type MerchantHeaderProps = {
   merchant: Merchant
@@ -105,6 +106,7 @@ export default function MerchantHeader({ merchant }: MerchantHeaderProps) {
               <a
                 key={phone}
                 href={`tel:${phone}`}
+                onClick={() => track('call', { merchantId: merchant.id })}
                 className='inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-500'
               >
                 <FontAwesomeIcon icon={faPhone} className='h-3.5 w-3.5' />

@@ -50,6 +50,7 @@ export default function MotoCard({ moto }: { moto: MotoListItem }) {
         {!moto.isExpired && moto.phone && (
           <CallButton
             phone={moto.phone}
+            postId={moto.id}
             className='absolute bottom-2.5 right-2.5'
           />
         )}

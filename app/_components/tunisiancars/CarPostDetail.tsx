@@ -31,6 +31,7 @@ import {
   TC_URL,
   isFeaturedMerchant
 } from '../../_lib/site'
+import { track } from '../../_lib/track'
 import DetailGallery from './DetailGallery'
 import CarPostCard from '../car-posts/CarPostCard'
 
@@ -60,6 +61,8 @@ function Skeleton() {
 
 function Content({ post }: { post: CarPost }) {
   const [ficheOpen, setFicheOpen] = useState(false)
+
+  useEffect(() => track('view', { postId: post.id }), [post.id])
 
   const title =
     post.title ?? (`${post.make ?? ''} ${post.model ?? ''}`.trim() || 'Annonce')
@@ -189,6 +192,7 @@ function Content({ post }: { post: CarPost }) {
             images={post.images}
             source={post.source}
             sourceUrl={post.urlSource}
+            onSourceClick={() => track('source', { postId: post.id })}
           />
           <div className='mt-5'>
             {post.isExpired && (
@@ -330,6 +334,7 @@ function Content({ post }: { post: CarPost }) {
                 <div key={phone} className='flex flex-wrap items-center gap-2'>
                   <a
                     href={`tel:${phone}`}
+                    onClick={() => track('call', { postId: post.id })}
                     className='inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 ac:bg-brand-600 ac:hover:bg-brand-500'
                   >
                     <FontAwesomeIcon icon={faPhone} className='h-3.5 w-3.5' />
@@ -343,6 +348,7 @@ function Content({ post }: { post: CarPost }) {
                       target='_blank'
                       rel='noopener noreferrer'
                       aria-label='WhatsApp'
+                      onClick={() => track('whatsapp', { postId: post.id })}
                       className='inline-flex items-center gap-1.5 rounded-lg bg-whatsapp px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
                     >
                       <FontAwesomeIcon icon={faWhatsapp} className='h-4 w-4' />

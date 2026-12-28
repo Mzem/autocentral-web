@@ -136,12 +136,15 @@ export default function CarPostCard({
                   <WhatsAppButton
                     whatsapp={whatsapp}
                     title={title}
+                    postId={post.id}
                     postUrl={`${
                       post.merchant?.id === TC_MERCHANT_ID ? TC_URL : AC_URL
                     }/annonces/${post.id}`}
                   />
                 )}
-                {post.phone && <CallButton phone={post.phone} />}
+                {post.phone && (
+                  <CallButton phone={post.phone} postId={post.id} />
+                )}
               </div>
             )}
 

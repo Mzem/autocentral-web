@@ -25,11 +25,13 @@ import CarImage from '../car-posts/CarImage'
 export default function DetailGallery({
   images,
   source,
-  sourceUrl
+  sourceUrl,
+  onSourceClick
 }: {
   images: string[]
   source?: string
   sourceUrl?: string
+  onSourceClick?: () => void
 }) {
   const list = images && images.length > 0 ? images : []
   const n = list.length
@@ -152,6 +154,7 @@ export default function DetailGallery({
       {sourceUrl && (
         <a
           href={sourceUrl}
+          onClick={onSourceClick}
           target='_blank'
           rel='noopener noreferrer'
           title={`Annonce d'origine${source ? ` (${source})` : ''}`}

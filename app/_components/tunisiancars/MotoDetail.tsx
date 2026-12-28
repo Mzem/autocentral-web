@@ -17,6 +17,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { MotoListItem } from '../../../api/services/moto-posts.service'
 import { dotNumber, noPriceText } from '../../helpers'
 import { Linkify } from '../../Linkify'
+import { track } from '../../_lib/track'
 import DetailGallery from './DetailGallery'
 
 // A usable phone/whatsapp number (not blank, not a malformed value).
@@ -43,6 +44,8 @@ function Skeleton() {
 }
 
 function Content({ moto }: { moto: MotoListItem }) {
+  useEffect(() => track('view', { postId: moto.id }), [moto.id])
+
   const title =
     moto.title ?? (`${moto.make ?? ''} ${moto.model ?? ''}`.trim() || 'Moto')
 
@@ -176,6 +179,7 @@ function Content({ moto }: { moto: MotoListItem }) {
                 <div key={phone} className='flex flex-wrap items-center gap-2'>
                   <a
                     href={`tel:${phone}`}
+                    onClick={() => track('call', { postId: moto.id })}
                     className='inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600'
                   >
                     <FontAwesomeIcon icon={faPhone} className='h-3.5 w-3.5' />
@@ -188,6 +192,7 @@ function Content({ moto }: { moto: MotoListItem }) {
                     target='_blank'
                     rel='noopener noreferrer'
                     aria-label='WhatsApp'
+                    onClick={() => track('whatsapp', { postId: moto.id })}
                     className='inline-flex items-center gap-1.5 rounded-lg bg-whatsapp px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
                   >
                     <FontAwesomeIcon icon={faWhatsapp} className='h-4 w-4' />
