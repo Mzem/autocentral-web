@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { getCarPost as fetchCarPost } from '../../api/services/car-posts.service'
 import CarPostDetail from '../_components/tunisiancars/CarPostDetail'
-import { AC_URL, TC_URL } from '../_lib/site'
+import { AC_URL } from '../_lib/site'
 import { dotNumber } from '../helpers'
 import { fuelLabel } from '../types'
 
@@ -11,16 +11,8 @@ import { fuelLabel } from '../types'
 // is down, the visitor waits for a single timeout instead of two.
 const getCarPost = cache(fetchCarPost)
 
-export type Site = 'tc' | 'ac'
-
-const SITE = {
-  tc: {
-    url: TC_URL,
-    name: 'Tunisian Cars',
-    image: '/tunisiancars/logo_share.png'
-  },
-  ac: { url: AC_URL, name: 'Autocentral', image: '/autocentral/logo_rect.jpg' }
-} as const
+const SITE_NAME = 'Autocentral'
+const SHARE_IMAGE = '/autocentral/logo_rect.jpg'
 
 // Reject junk ids (bot probes like xmlrpc.php, stray "null"/"toyota-", path
 // chars) before the API call - they only ever produce a wasteful 404.
@@ -31,16 +23,10 @@ const isCarPostId = (s?: string): boolean =>
   !/[./\\]/.test(s) &&
   s.length <= 80
 
-/**
- * Metadata of a listing page. The page exists on both sites; its canonical URL
- * is always autocentral.tn (the Tunisian Cars showroom's cars included), so
- * search engines index a single version, on the listings site.
- */
+/** Metadata of a listing page (`autocentral.tn/annonces/[id]`). */
 export async function annonceMetadata(
-  id: string | undefined,
-  site: Site
+  id: string | undefined
 ): Promise<Metadata> {
-  const here = SITE[site]
   const url = id ? `${AC_URL}/annonces/${id}` : AC_URL
   let post
   try {
@@ -48,18 +34,18 @@ export async function annonceMetadata(
   } catch {
     // API unreachable: transient, so no "introuvable"/noindex. The page body
     // hits the same error and shows the error boundary.
-    return { title: here.name, alternates: { canonical: url } }
+    return { title: SITE_NAME, alternates: { canonical: url } }
   }
 
   if (!post) {
-    return { title: `Annonce introuvable | ${here.name}`, robots: 'noindex' }
+    return { title: `Annonce introuvable | ${SITE_NAME}`, robots: 'noindex' }
   }
 
   const name =
     post.title ||
     [post.make, post.model, post.year].filter(Boolean).join(' ') ||
     "Voiture d'occasion"
-  const title = `${name} | ${here.name}`
+  const title = `${name} | ${SITE_NAME}`
   const description = [
     name,
     post.price ? `${dotNumber(post.price)} DT` : null,
@@ -71,7 +57,7 @@ export async function annonceMetadata(
   ]
     .filter(Boolean)
     .join(' · ')
-  const images = [post.images[0] || here.image]
+  const images = [post.images[0] || SHARE_IMAGE]
   return {
     title,
     description,
@@ -81,7 +67,7 @@ export async function annonceMetadata(
       url,
       title,
       description,
-      siteName: here.name,
+      siteName: SITE_NAME,
       images
     },
     twitter: { card: 'summary_large_image', title, description, images }

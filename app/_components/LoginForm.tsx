@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -8,11 +8,11 @@ import {
   faLock,
   faRightToBracket
 } from '@fortawesome/free-solid-svg-icons'
-import { completeHandoff, loginEverywhere } from '../_lib/crossSiteLogin'
+import { setMerchantKey } from '../_lib/useMerchantKey'
 
 /**
- * Merchant login, shared by tunisiancars.com.tn/login and autocentral.tn/login.
- * A successful login is valid on both sites (see crossSiteLogin).
+ * Merchant login: autocentral.tn/login and tunisiancars.com.tn/#admin. A login
+ * is only valid on the site where it was made.
  */
 export default function LoginForm({
   nextPath,
@@ -27,12 +27,6 @@ export default function LoginForm({
   const [pwd, setPwd] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [syncing, setSyncing] = useState(false)
-
-  // Second leg of a login made on the other site: store the key, go back.
-  useEffect(() => {
-    if (completeHandoff()) setSyncing(true)
-  }, [])
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,8 +40,8 @@ export default function LoginForm({
       })
       const data = await res.json()
       if (res.ok && data.key) {
-        if (loginEverywhere(data.key, nextPath)) setSyncing(true)
-        else router.push(nextPath)
+        setMerchantKey(data.key)
+        router.push(nextPath)
       } else {
         setError('Identifiants invalides')
       }
@@ -56,14 +50,6 @@ export default function LoginForm({
     } finally {
       setLoading(false)
     }
-  }
-
-  if (syncing) {
-    return (
-      <div className='mx-auto mt-24 max-w-sm p-6 text-center text-sm text-white/80'>
-        Connexion en cours…
-      </div>
-    )
   }
 
   return (

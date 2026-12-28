@@ -6,9 +6,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { Metadata } from 'next'
+import AdminLogin from '../_components/tunisiancars/AdminLogin'
 import BackgroundCarousel from '../_components/tunisiancars/BackgroundCarousel'
 import CommunitySection from '../_components/tunisiancars/CommunitySection'
-import LegacyHashRedirect from '../_components/tunisiancars/LegacyHashRedirect'
 import PrestationsCarousel from '../_components/tunisiancars/PrestationsCarousel'
 import RealisationsSection from '../_components/tunisiancars/RealisationsSection'
 import {
@@ -16,8 +16,7 @@ import {
   RealisationItem
 } from '../../api/services/realisations.service'
 import { getShuffledPublicImages } from '../_lib/media'
-import { WHATSAPP_URL } from '../_lib/nav'
-import { TC_URL } from '../_lib/site'
+import { TC_URL, TC_WHATSAPP_URL } from '../_lib/site'
 
 // ISR: same page for everyone (admin realisations refetch client-side), so we
 // render once and revalidate every 2 min instead of a full uncached SSR per
@@ -25,8 +24,8 @@ import { TC_URL } from '../_lib/site'
 // imperceptible, and it makes the HTML cacheable (browser + Cloudflare edge).
 export const revalidate = 120
 
-// Home of tunisiancars.com.tn = the workshop ("atelier") page. The showroom
-// lives on /vente. The site title comes from the (tc) layout.
+// The only page of tunisiancars.com.tn: the workshop. The site title comes from
+// the (tc) layout.
 export const metadata: Metadata = {
   description:
     'Atelier automobile Tunisian Cars à Sousse : restauration complète, mécanique, vidange, nettoyage profond, polissage, lustrage et protection céramique.',
@@ -40,7 +39,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <LegacyHashRedirect />
+      <AdminLogin />
       {/* ───────── Hero ───────── */}
       <section className='relative flex min-h-[100svh] items-center overflow-hidden'>
         <BackgroundCarousel
@@ -70,7 +69,7 @@ export default async function HomePage() {
 
           <div className='mt-9 flex flex-wrap items-center gap-3'>
             <a
-              href={WHATSAPP_URL}
+              href={TC_WHATSAPP_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90'

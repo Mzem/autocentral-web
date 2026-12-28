@@ -18,6 +18,8 @@ import {
   getCarPosts
 } from '../../api/services/car-posts.service'
 import FeaturedPosts from '../_components/autocentral/FeaturedPosts'
+import AddCarButton from '../_components/tunisiancars/AddCarButton'
+import FacebookSyncButton from '../_components/tunisiancars/FacebookSyncButton'
 import { newestFirst } from '../_lib/featured'
 import { FEATURED_MERCHANT_IDS } from '../_lib/site'
 import { acPageMetadata } from '../_lib/site-metadata'
@@ -171,6 +173,12 @@ export default async function AutocentralHome() {
           {/* Accès au moteur de recherche, avant la première annonce */}
           <div className='mt-5 flex justify-center'>
             <OtherSellersLink />
+          </div>
+
+          {/* Only rendered for a logged-in merchant. */}
+          <div className='mt-5 flex flex-wrap justify-end gap-2 empty:hidden'>
+            <FacebookSyncButton />
+            <AddCarButton />
           </div>
 
           {/* Region + "Appeler" / WhatsApp on each card; edit / hide / sold

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowUpRightFromSquare,
@@ -12,7 +11,6 @@ import {
   faFacebookF,
   faInstagram
 } from '@fortawesome/free-brands-svg-icons'
-import { NAV_LINKS } from '../_lib/nav'
 import { TC_PHONE, TC_WHATSAPP_URL } from '../_lib/site'
 import InstallAppButton from './tunisiancars/InstallAppButton'
 
@@ -133,9 +131,8 @@ export default function Footer() {
             {/* Brand + contact */}
             <div>
               <p className='max-w-sm text-pretty leading-relaxed text-white/60'>
-                Atelier & Showroom automobile d&apos;exception. Restauration,
-                service mécanique premium, detailing, protection céramique et
-                véhicules rares.
+                Atelier automobile d&apos;exception. Restauration, service
+                mécanique premium, detailing et protection céramique.
               </p>
 
               <p className='mt-6 inline-flex items-center gap-2 text-sm font-medium text-white/85'>
@@ -230,27 +227,9 @@ export default function Footer() {
 
           {/* Bottom bar */}
 
-          <div className='mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row'>
-            <p>© 2026 Tunisian Cars. Tous droits réservés.</p>
-
-            {/* Wraps: 5 links + gaps exceed a phone's width on one line, which
-                made the whole document (every page) scroll horizontally. */}
-            <nav
-              aria-label='Pied de page'
-              className='flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-end'
-            >
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className='inline-flex items-center gap-1.5 transition-colors hover:text-white'
-                >
-                  <FontAwesomeIcon icon={link.icon} className='h-3.5 w-3.5' />
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <p className='mt-12 border-t border-white/10 pt-6 text-center text-xs text-white/50'>
+            © 2026 Tunisian Cars. Tous droits réservés.
+          </p>
         </div>
       </div>
     </footer>

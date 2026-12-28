@@ -6,7 +6,7 @@ export async function generateMetadata({
 }: {
   params: { id?: string }
 }): Promise<Metadata> {
-  return annonceMetadata(params.id, 'ac')
+  return annonceMetadata(params.id)
 }
 
 export default function Annonce({ params }: { params: { id: string } }) {

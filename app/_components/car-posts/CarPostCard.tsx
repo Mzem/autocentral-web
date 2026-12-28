@@ -17,12 +17,7 @@ import {
 import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import { fuelLabel } from '../../types'
-import {
-  AC_URL,
-  isFeaturedMerchant,
-  TC_MERCHANT_ID,
-  TC_URL
-} from '../../_lib/site'
+import { AC_URL, isFeaturedMerchant } from '../../_lib/site'
 import AdminCarControls from '../tunisiancars/AdminCarControls'
 import CallButton from '../tunisiancars/CallButton'
 import WhatsAppButton from '../tunisiancars/WhatsAppButton'
@@ -137,9 +132,7 @@ export default function CarPostCard({
                     whatsapp={whatsapp}
                     title={title}
                     postId={post.id}
-                    postUrl={`${
-                      post.merchant?.id === TC_MERCHANT_ID ? TC_URL : AC_URL
-                    }/annonces/${post.id}`}
+                    postUrl={`${AC_URL}/annonces/${post.id}`}
                   />
                 )}
                 {post.phone && (

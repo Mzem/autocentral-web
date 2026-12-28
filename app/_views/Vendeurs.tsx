@@ -10,16 +10,14 @@ import {
   faArrowRight
 } from '@fortawesome/free-solid-svg-icons'
 import { getMerchants } from '../../api/services/merchants.service'
-import { AC_URL } from '../_lib/site'
-
-export type Site = 'tc' | 'ac'
+import { AC_URL, LISTINGS_PHONE } from '../_lib/site'
 
 const TITLE =
   "Showrooms & vendeurs de voitures d'occasion en Tunisie | Autocentral"
 const DESCRIPTION =
   "Les vendeurs professionnels de voitures d'occasion et les showrooms dans toute la Tunisie, avec toutes leurs annonces."
 
-/** Sellers list (`/vendeurs`), on both sites; canonical = autocentral.tn. */
+/** Sellers list (`autocentral.tn/vendeurs`). */
 export const vendeursMetadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -34,7 +32,7 @@ export const vendeursMetadata: Metadata = {
   }
 }
 
-export default async function Vendeurs({ site }: { site: Site }) {
+export default async function Vendeurs() {
   const merchants = await getMerchants(true)
 
   return (
@@ -49,9 +47,9 @@ export default async function Vendeurs({ site }: { site: Site }) {
         </h1>
 
         <a
-          href={`https://m.me/tunisiancars.tn?text=Je%20suis%20un%20vendeur%20PRO%20et%20je%20veux%20avoir%20une%20page%20web%20sur%20${
-            site === 'ac' ? 'Autocentral' : 'Tunisian%20Cars'
-          }`}
+          href={`https://wa.me/${LISTINGS_PHONE.intl}?text=${encodeURIComponent(
+            'Je suis un vendeur PRO et je veux avoir une page web sur Autocentral'
+          )}`}
           target='_blank'
           rel='noopener noreferrer'
           className='inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90'

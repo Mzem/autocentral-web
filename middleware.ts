@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 /**
  * Two sites, one app (see app/_lib/site.ts):
  *
- *  - tunisiancars.com.tn → pages of the `app/(tc)/` route group, natural URLs.
+ *  - tunisiancars.com.tn → one page, the home (`app/(tc)/page.tsx`).
  *  - autocentral.tn      → pages under `app/autocentral/`. Every request on that
  *    domain is REWRITTEN here to the internal `/autocentral` prefix; the URL in
  *    the browser stays clean ("/", "/annonces", "/encheres"…).
@@ -105,17 +105,6 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(url)
   }
 
-  // The price estimate only exists on autocentral.tn (the "Estimer" buttons of
-  // the listings link to a relative /estimation?…, shared by both sites).
-  if (pathname === '/estimation') {
-    if (isTcDomain(host)) {
-      return NextResponse.redirect(AC_ORIGIN + pathname + search, 308)
-    }
-    const url = req.nextUrl.clone()
-    url.pathname = AC_PREFIX + pathname
-    return NextResponse.rewrite(url)
-  }
-
   // The workshop page is now the home.
   if (pathname === '/atelier') {
     const url = req.nextUrl.clone()
@@ -123,36 +112,28 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
-  // tunisiancars.com.tn only keeps its own pages (home, shop, cars for sale,
-  // admin). Everything about listings and sellers lives on autocentral.tn:
-  // search engine, listing pages, sellers, seller pages, auctions, car specs.
-  // Their old URLs (indexed by Google) are redirected permanently, same path.
-  if (isTcDomain(host) && !isTcPage(pathname)) {
+  // The listings site used to live on this domain and Google still knows those
+  // URLs: they are redirected permanently, so autocentral.tn inherits their
+  // ranking. No page links to them. Anything else is a plain 404.
+  if (isTcDomain(host) && isMovedToAutocentral(pathname)) {
     return NextResponse.redirect(AC_ORIGIN + pathname + search, 308)
   }
 
   return NextResponse.next()
 }
 
-/** The pages tunisiancars.com.tn keeps (anything else goes to autocentral.tn). */
-function isTcPage(pathname: string): boolean {
-  const under = (p: string) => pathname === p || pathname.startsWith(p + '/')
+// Pages that only ever belonged to Tunisian Cars, now removed.
+const REMOVED_TC_PAGES = ['/vente', '/produits', '/login']
+
+/** Old listings-site URLs: search, listings, sellers, auctions, car specs. */
+function isMovedToAutocentral(pathname: string): boolean {
+  if (REMOVED_TC_PAGES.includes(pathname)) return false
+  if (/^\/annonces\/(moto|nouveau|moto-nouveau)(\/|$)/.test(pathname))
+    return false
   return (
-    pathname === '/' ||
-    pathname === '/robots.txt' ||
-    pathname === '/sitemap.xml' ||
-    under('/vente') ||
-    under('/produits') ||
-    under('/login') ||
-    // Admin forms of the showroom (cars / motos).
-    pathname === '/annonces/nouveau' ||
-    pathname === '/annonces/moto-nouveau' ||
-    // Motos are only sold by Tunisian Cars: their pages stay here.
-    under('/annonces/moto') ||
-    // A car listing: opened from /vente it stays here (modal); a direct visit
-    // is redirected to autocentral.tn by the page itself - the middleware
-    // can't tell the two apart (Next strips the RSC headers before it).
-    /^\/annonces\/[^/]+$/.test(pathname)
+    /^\/(annonces|fiche-technique)(\/|$)/.test(pathname) ||
+    // /vendeurs, /encheres, /estimation and the sellers' pages (/kamel-auto).
+    /^\/[a-z0-9-]+$/.test(pathname)
   )
 }
 

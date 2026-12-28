@@ -1,11 +1,12 @@
 /**
  * Two sites, one Next app (one Scalingo app):
  *
- *  - tunisiancars.com.tn → the garage / showroom site. Its pages live in the
- *    `app/(tc)/` route group and are served at their natural URLs.
+ *  - tunisiancars.com.tn → the workshop: a single page, `app/(tc)/page.tsx`.
  *  - autocentral.tn      → the listings aggregator. Its pages live under
  *    `app/autocentral/`; `middleware.ts` rewrites every request on that host to
  *    this internal prefix, so the browser URL stays clean (`/annonces`…).
+ *
+ * Neither site links to the other.
  *
  * Because the split is a rewrite (not a `headers()` lookup in a layout), pages
  * stay statically rendered / ISR on both sites.
@@ -23,7 +24,7 @@ export const TC_MERCHANT_ID = 'tunisian-cars'
  * Sellers whose listings make the "Annonces à la une" of the Autocentral home.
  * Their listings also show their contact everywhere: the region and the
  * "Appeler" + WhatsApp buttons on the cards, the phone numbers in the detail.
- * The Tunisian Cars account manages them (hide / sold) on both sites.
+ * The Tunisian Cars account manages them (add / edit / hide / sold).
  */
 export const FEATURED_MERCHANT_IDS: readonly string[] = [
   'best-auto',
@@ -59,8 +60,6 @@ export const TC_PHONE = {
   e164: '+21698192053'
 }
 export const TC_WHATSAPP_URL = `https://wa.me/${TC_PHONE.intl}`
-/** Messenger of the Facebook page tunisiancars.tn */
-export const TC_MESSENGER_URL = 'https://m.me/tunisiancars.tn'
 
 /**
  * Browser-visible path for a pathname that may carry the internal Autocentral

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { getRegions, Region } from '../../../../api/services/regions.service'
 import {
   getCarMakes,
@@ -8,6 +9,12 @@ import NewCarForm from '../../../_components/tunisiancars/NewCarForm'
 const SHOP_MERCHANT_ID = 'tunisian-cars'
 
 export const dynamic = 'force-dynamic'
+
+// Merchant-only form (the API checks the key), out of search engines.
+export const metadata: Metadata = {
+  title: 'Nouveau véhicule | Autocentral',
+  robots: { index: false, follow: false }
+}
 
 export default async function NewCarPage() {
   // Loaded independently so one endpoint failing never blanks the other's

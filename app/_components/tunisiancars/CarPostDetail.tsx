@@ -25,12 +25,7 @@ import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import EstimateButton from '../car-posts/EstimateButton'
 import { fuelLabel } from '../../types'
 import { Linkify } from '../../Linkify'
-import {
-  AC_URL,
-  TC_MERCHANT_ID,
-  TC_URL,
-  isFeaturedMerchant
-} from '../../_lib/site'
+import { AC_URL, TC_MERCHANT_ID, isFeaturedMerchant } from '../../_lib/site'
 import { track } from '../../_lib/track'
 import DetailGallery from './DetailGallery'
 import CarPostCard from '../car-posts/CarPostCard'
@@ -89,8 +84,8 @@ function Content({ post }: { post: CarPost }) {
   // A featured seller's WhatsApp is the one number flagged as such on the post
   // (Tunisian Cars has a single number, reachable both ways).
   const whatsappDigits = String(post.whatsapp ?? '').replace(/\D/g, '')
-  // The listing's own URL, on the site it belongs to (for the WhatsApp text).
-  const postUrl = `${isTunisianCars ? TC_URL : AC_URL}/annonces/${post.id}`
+  // The listing's own URL (for the WhatsApp text).
+  const postUrl = `${AC_URL}/annonces/${post.id}`
   const showSimilar =
     !isTunisianCars && !!post.similar && post.similar.length > 0
   const hasOptions = !!post.options && post.options.length > 1
@@ -127,8 +122,7 @@ function Content({ post }: { post: CarPost }) {
   )
 
   const share = () => {
-    // Share the page on the site the visitor is on (both domains serve it).
-    const url = `${window.location.origin}/annonces/${post.id}`
+    const url = postUrl
     if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({ title, url }).catch(() => {})
     } else if (typeof navigator !== 'undefined' && navigator.clipboard) {
