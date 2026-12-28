@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import AnalyticsTags from '../_components/autocentral/AnalyticsTags'
 import AcFooter from '../_components/autocentral/AcFooter'
 import AcHeader from '../_components/autocentral/AcHeader'
 import { getAuctions } from '../../api/services/auctions.service'
@@ -86,6 +87,7 @@ export default async function AutocentralLayout({
 
   return (
     <>
+      <AnalyticsTags />
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: acWebsiteJsonLd() }}
