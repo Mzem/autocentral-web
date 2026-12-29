@@ -7,6 +7,8 @@ export type LeadCounts = {
 
 /** Response of the API's `lead-events/stats`. */
 export type LeadStats = {
+  /** Super admin: every professional seller, searchable by name. */
+  allSellers: boolean
   totals: LeadCounts
   days: Array<LeadCounts & { day: string }>
   merchants: Array<LeadCounts & { merchantId: string; name: string }>

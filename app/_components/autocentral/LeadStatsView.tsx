@@ -1,11 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { contacts, type LeadCounts, type LeadStats } from '../../_lib/leadStats'
 import { useMerchantKey } from '../../_lib/useMerchantKey'
 
 const PERIODS = [7, 30, 90]
+const SEARCH_DELAY_MS = 300
+/** Rows shown before "Afficher plus" (sorting always covers all of them). */
+const PAGE_SIZE = 50
 
 const COLUMNS: { label: string; value: (c: LeadCounts) => number }[] = [
   { label: 'Vues', value: (c) => c.view },
@@ -14,20 +17,87 @@ const COLUMNS: { label: string; value: (c: LeadCounts) => number }[] = [
   { label: 'Vers la source', value: (c) => c.source },
   { label: 'Total contacts', value: contacts }
 ]
+const TOTAL_COLUMN = COLUMNS.length - 1
+/** Index of the first column (name, title or day) in the sort state. */
+const HEAD_COLUMN = -1
+
+type Sort = { column: number; desc: boolean }
+
+function SortHeader({
+  label,
+  column,
+  sort,
+  onSort
+}: {
+  label: string
+  column: number
+  sort: Sort
+  onSort: (column: number) => void
+}) {
+  const active = sort.column === column
+  const left = column === HEAD_COLUMN
+  return (
+    <th
+      aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : 'none'}
+      className={`font-medium ${left ? 'text-left' : 'text-right'}`}
+    >
+      <button
+        type='button'
+        onClick={() => onSort(column)}
+        className={`w-full whitespace-nowrap px-3 py-2 hover:text-white ${
+          left ? 'text-left' : 'text-right'
+        } ${active ? 'text-white' : ''}`}
+      >
+        {label}
+        <span
+          aria-hidden
+          className={`ml-1 inline-block w-3 text-center ${
+            active ? '' : 'opacity-40'
+          }`}
+        >
+          {active ? (sort.desc ? '↓' : '↑') : '↕'}
+        </span>
+      </button>
+    </th>
+  )
+}
 
 function Table<T extends LeadCounts>({
   title,
   head,
   rows,
   rowKey,
-  cell
+  text,
+  cell,
+  initialSort = { column: TOTAL_COLUMN, desc: true }
 }: {
   title: string
   head: string
   rows: T[]
   rowKey: (row: T) => string
+  /** Value the first column is sorted on. */
+  text: (row: T) => string
   cell: (row: T) => ReactNode
+  initialSort?: Sort
 }) {
+  const [sort, setSort] = useState<Sort>(initialSort)
+  const [limit, setLimit] = useState(PAGE_SIZE)
+
+  // Figures start with the highest, names with A.
+  const sortBy = (column: number) =>
+    setSort((s) => ({
+      column,
+      desc: s.column === column ? !s.desc : column !== HEAD_COLUMN
+    }))
+
+  const sorted = [...rows].sort((a, b) => {
+    const order =
+      sort.column === HEAD_COLUMN
+        ? text(a).localeCompare(text(b), 'fr', { numeric: true })
+        : COLUMNS[sort.column].value(a) - COLUMNS[sort.column].value(b)
+    return sort.desc ? -order : order
+  })
+
   return (
     <section className='mt-10'>
       <h2 className='mb-3 text-lg font-bold'>{title}</h2>
@@ -35,19 +105,25 @@ function Table<T extends LeadCounts>({
         <table className='w-full text-sm tabular-nums'>
           <thead className='bg-white/5 text-xs text-white/60'>
             <tr>
-              <th className='px-3 py-2 text-left font-medium'>{head}</th>
-              {COLUMNS.map((c) => (
-                <th
+              <SortHeader
+                label={head}
+                column={HEAD_COLUMN}
+                sort={sort}
+                onSort={sortBy}
+              />
+              {COLUMNS.map((c, i) => (
+                <SortHeader
                   key={c.label}
-                  className='whitespace-nowrap px-3 py-2 text-right font-medium'
-                >
-                  {c.label}
-                </th>
+                  label={c.label}
+                  column={i}
+                  sort={sort}
+                  onSort={sortBy}
+                />
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {sorted.slice(0, limit).map((row) => (
               <tr key={rowKey(row)} className='border-t border-white/10'>
                 <td className='min-w-[10rem] px-3 py-2'>{cell(row)}</td>
                 {COLUMNS.map((c) => (
@@ -60,72 +136,97 @@ function Table<T extends LeadCounts>({
           </tbody>
         </table>
       </div>
+      {rows.length > limit && (
+        <button
+          type='button'
+          onClick={() => setLimit(limit + PAGE_SIZE)}
+          className='mt-3 text-sm underline'
+        >
+          Afficher plus ({rows.length - limit})
+        </button>
+      )}
     </section>
   )
 }
 
+function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target='_blank'
+      rel='noopener'
+      className='font-semibold underline'
+    >
+      {children}
+    </a>
+  )
+}
+
 /**
- * Views and contact clicks per seller. A merchant account sees its own sellers;
- * the owner key (AUTH_KEYS of the API) unlocks all of them. That key is kept in
- * memory only: it is asked again after a reload.
+ * Views and contact clicks per seller. An account sees its own sellers; the
+ * super admin (`tunisian-cars`) sees every professional seller and can search
+ * them by name, which filters every figure of the page.
  */
 export default function LeadStatsView() {
   const { key, ready } = useMerchantKey()
-  const [ownerKey, setOwnerKey] = useState('')
-  const [draft, setDraft] = useState('')
   const [days, setDays] = useState(30)
-  const [merchant, setMerchant] = useState<{ id: string; name: string }>()
+  const [draft, setDraft] = useState('')
+  const [search, setSearch] = useState('')
   const [stats, setStats] = useState<LeadStats | null>(null)
   const [error, setError] = useState('')
 
-  const authKey = ownerKey || key
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(draft.trim()), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [draft])
 
   useEffect(() => {
-    if (!authKey) return
+    if (!key) return
     let active = true
     setError('')
     fetch('/api/admin/stats', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ authKey, days, merchantId: merchant?.id })
+      body: JSON.stringify({ authKey: key, days, search })
     })
       .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status))
+        const loaded: LeadStats = await res.json()
+        if (active) setStats(loaded)
+      })
+      .catch((e: Error) => {
         if (!active) return
-        if (res.ok) {
-          setStats(await res.json())
-          return
-        }
         setStats(null)
         setError(
-          res.status === 401
-            ? 'Clé refusée.'
+          e.message === '401'
+            ? 'Session refusée, reconnectez-vous.'
             : 'Impossible de charger les statistiques.'
         )
-      })
-      .catch(() => {
-        if (active) setError('Impossible de charger les statistiques.')
       })
     return () => {
       active = false
     }
-  }, [authKey, days, merchant])
-
-  const submitKey = (e: FormEvent) => {
-    e.preventDefault()
-    setMerchant(undefined)
-    setOwnerKey(draft.trim())
-    setDraft('')
-  }
+  }, [key, days, search])
 
   return (
     <div className='mx-auto w-[92%] pb-16 pt-20 text-white xl:max-w-6xl'>
-      <h1 className='text-2xl font-extrabold'>
-        {merchant ? merchant.name : 'Vues et contacts'}
-      </h1>
+      {key && (stats?.allSellers || draft) && (
+        <input
+          type='search'
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          maxLength={100}
+          aria-label='Rechercher un vendeur pro'
+          placeholder='Rechercher un vendeur pro'
+          className='mb-6 w-full max-w-md rounded-lg bg-white/10 px-3 py-2 text-base placeholder:text-white/50 sm:text-sm'
+        />
+      )}
+      <h1 className='text-2xl font-extrabold'>Vues et contacts</h1>
       <p className='mt-1 max-w-2xl text-sm text-white/60'>
         Une même personne compte une seule fois par jour, par annonce et par
-        bouton. Un clic sur « Appeler » ne garantit pas que l&apos;appel a eu
-        lieu.
+        bouton.
+        <br />
+        Un clic sur « Appeler » ne garantit pas que l&apos;appel a eu lieu.
       </p>
 
       <div className='mt-5 flex flex-wrap items-center gap-2'>
@@ -142,61 +243,23 @@ export default function LeadStatsView() {
             {p} jours
           </button>
         ))}
-        {merchant && (
-          <button
-            type='button'
-            onClick={() => setMerchant(undefined)}
-            className='px-2 text-sm underline'
-          >
-            Tous les vendeurs
-          </button>
-        )}
       </div>
 
-      {ready && !ownerKey && (
-        <form onSubmit={submitKey} className='mt-4 flex max-w-md gap-2'>
-          <input
-            type='password'
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            aria-label='Clé propriétaire'
-            placeholder='Clé propriétaire (tous les vendeurs)'
-            autoComplete='off'
-            className='min-w-0 flex-1 rounded-lg bg-white/10 px-3 py-2 text-sm placeholder:text-white/50'
-          />
-          <button
-            type='submit'
-            disabled={!draft.trim()}
-            className='rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold disabled:opacity-50'
-          >
-            Afficher
-          </button>
-        </form>
-      )}
-      {ready && !authKey && (
+      {ready && !key && (
         <p className='mt-4 text-sm text-white/70'>
           <Link href='/login' className='underline'>
             Connectez-vous
           </Link>{' '}
-          pour voir vos annonces.
+          pour voir les statistiques.
         </p>
       )}
       {error && (
         <p role='alert' className='mt-4 text-sm font-medium text-danger'>
-          {error}{' '}
-          {ownerKey && (
-            <button
-              type='button'
-              onClick={() => setOwnerKey('')}
-              className='underline'
-            >
-              Changer de clé
-            </button>
-          )}
+          {error}
         </p>
       )}
 
-      {authKey && stats && (
+      {key && stats && (
         <>
           <dl className='mt-6 grid grid-cols-2 gap-3 md:grid-cols-5'>
             {COLUMNS.map((c) => (
@@ -211,42 +274,42 @@ export default function LeadStatsView() {
 
           {stats.days.length === 0 ? (
             <p className='mt-8 text-sm text-white/60'>
-              Rien d&apos;enregistré sur cette période.
+              {search
+                ? `Rien d'enregistré sur cette période pour « ${search} ».`
+                : "Rien d'enregistré sur cette période."}
             </p>
           ) : (
             <>
-              {!merchant && (
-                <Table
-                  title='Par vendeur'
-                  head='Vendeur'
-                  rows={stats.merchants}
-                  rowKey={(r) => r.merchantId}
-                  cell={(r) => (
-                    <button
-                      type='button'
-                      onClick={() =>
-                        setMerchant({ id: r.merchantId, name: r.name })
-                      }
-                      className='text-left font-semibold underline'
-                    >
-                      {r.name}
-                    </button>
-                  )}
-                />
-              )}
               <Table
-                title='Annonces les plus contactées'
+                title='Par vendeur'
+                head='Vendeur'
+                rows={stats.merchants}
+                rowKey={(r) => r.merchantId}
+                text={(r) => r.name}
+                cell={(r) => (
+                  <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
+                )}
+              />
+              <Table
+                title='Par annonce'
                 head='Annonce'
                 rows={stats.posts}
                 rowKey={(r) => r.postId}
-                cell={(r) => r.title}
+                text={(r) => r.title}
+                cell={(r) => (
+                  <NewTabLink href={`/annonces/${r.postId}`}>
+                    {r.title}
+                  </NewTabLink>
+                )}
               />
               <Table
                 title='Par jour'
                 head='Jour'
                 rows={stats.days}
                 rowKey={(r) => r.day}
+                text={(r) => r.day}
                 cell={(r) => r.day.split('-').reverse().join('/')}
+                initialSort={{ column: HEAD_COLUMN, desc: true }}
               />
             </>
           )}
