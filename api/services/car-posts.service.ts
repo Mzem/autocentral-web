@@ -42,6 +42,8 @@ export interface CarPostListItem {
   isExpired: boolean | undefined
   isHidden: boolean | undefined
   isOnBehalf: boolean | undefined
+  /** Ad gone from its source: shown greyed in the estimates, can't be opened. */
+  isRemoved?: boolean
 }
 
 export interface CarPost {
@@ -128,6 +130,8 @@ export interface GetCarPostsFilters {
   q?: string
   /** Lift the 4-month freshness window applied to relevance (text) searches. */
   broaden?: boolean
+  /** Estimate comparables: also return the ads gone from their source. */
+  includeRemoved?: boolean
   includeHidden?: boolean
   authKey?: string
 }
@@ -175,6 +179,7 @@ export function generateCarPostsQueryParams(
   if (filters.fcr) qp += '&fcr=true'
   if (filters.q) qp += `&q=${encodeURIComponent(filters.q)}`
   if (filters.broaden) qp += '&broaden=true'
+  if (filters.includeRemoved) qp += '&includeRemoved=true'
   if (filters.includeHidden) qp += '&includeHidden=true'
   if (filters.authKey) qp += `&authKey=${encodeURIComponent(filters.authKey)}`
 

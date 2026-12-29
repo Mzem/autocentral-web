@@ -140,13 +140,18 @@ export default function EstimateTool({
         page: 1,
         q: `${p.make} ${p.model}`,
         minYear: Number(p.year) - 4,
-        maxYear: Number(p.year) + 4
+        maxYear: Number(p.year) + 4,
+        includeRemoved: true
       })
       const res = await fetch('/api/car-posts/' + qp)
       const posts: CarPostListItem[] = await res.json()
       setSimilar(
-        // Up to 10 comparables (the page holds 20 results).
-        (Array.isArray(posts) ? posts : []).filter((p) => p.image).slice(0, 10)
+        // Up to 10 comparables (the page holds 20 results), the ads no longer
+        // online last (greyed: price references only).
+        (Array.isArray(posts) ? posts : [])
+          .filter((p) => p.image)
+          .slice(0, 10)
+          .sort((a, b) => Number(!!a.isRemoved) - Number(!!b.isRemoved))
       )
     } catch {
       setEstimate({ enough: false, sampleSize: 0 })

@@ -82,6 +82,19 @@ export function SoldBadge({ className }: { className?: string }) {
   )
 }
 
+/** Badge of an ad gone from its source (greyed card of the estimates). */
+export function RemovedBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-md bg-black/60 px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-white shadow backdrop-blur-sm ${
+        className ?? ''
+      }`}
+    >
+      Plus en ligne
+    </span>
+  )
+}
+
 /** Slim "Disponible" badge (very translucent black) for available listings. */
 export function AvailableBadge({ className }: { className?: string }) {
   return (

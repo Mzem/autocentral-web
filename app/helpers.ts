@@ -102,7 +102,8 @@ export function fromQueryParamsToGetCarPostsFilters(
     q: getParamValueString('q') || '',
     // "Élargir à toutes les annonces": without it the /api/car-posts route
     // dropped the flag and the API always kept its 4-month window.
-    broaden: getParamValueBoolean('broaden')
+    broaden: getParamValueBoolean('broaden'),
+    includeRemoved: getParamValueBoolean('includeRemoved')
   }
 }
 
