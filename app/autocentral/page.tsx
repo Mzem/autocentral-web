@@ -180,14 +180,14 @@ export default async function AutocentralHome() {
           Les annonces étoilées, puis une section par vendeur étoilé. */}
       <section className='bg-white text-ink-950'>
         <div className='mx-auto w-[92%] py-6 xl:max-w-6xl lg:py-10'>
-          <div className='flex flex-wrap justify-center gap-3'>
+          <div className='flex flex-wrap justify-center gap-2'>
             <ConnectPageLink />
             <Link
               href='/vendeurs'
-              className='inline-flex items-center justify-center gap-2 rounded-full bg-ink-950 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-ink-800 sm:px-7'
+              className='inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-ink-950 px-2.5 py-3 text-[0.8rem] font-semibold xs:px-2 xs:text-xs md:px-4 md:text-sm text-white transition-colors hover:bg-ink-800'
             >
               <FontAwesomeIcon icon={faStore} className='h-4 w-4' />
-              Voir les vendeurs partenaires
+              Vendeurs partenaires
             </Link>
           </div>
 

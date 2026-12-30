@@ -28,8 +28,8 @@ import {
   generateCarPostsQueryParams,
   GetCarPostsFilters
 } from '../../../api/services/car-posts.service'
-import { dotNumber, fromNameToId } from '../../helpers'
-import { Fuel, fuelLabel, makesWithLogos } from '../../types'
+import { dotNumber } from '../../helpers'
+import { Fuel, fuelLabel } from '../../types'
 import RangeSlider from '../RangeSlider'
 import FeedAd from '../ads/FeedAd'
 import FeedAd2 from '../ads/FeedAd2'
@@ -158,7 +158,6 @@ export default function CarPostsFeed({
       : undefined
 
   const [merchantId] = useState(initialFilters?.merchantId)
-  const groupByMake = Boolean(merchantId)
   // On a merchant page the content fills its (already-centred) layout with no
   // extra padding and dark background → light text; the /annonces search uses
   // the centred CONTAINER on a white page → dark text.
@@ -285,7 +284,7 @@ export default function CarPostsFeed({
     setBroaden(false)
     const qp = generateCarPostsQueryParams(stateToFilters(1))
     if (merchantId) {
-      // Merchant page keeps the server round-trip (its listings are grouped by make).
+      // Merchant page keeps the server round-trip (its header follows the search).
       window.location.href = '/' + merchantId + qp
       return
     }
@@ -652,8 +651,12 @@ export default function CarPostsFeed({
           </>
         )}
 
-        {!refreshing && !groupByMake && (
-          <ul className='mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
+        {!refreshing && (
+          <ul
+            className={`mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${
+              merchantId ? 'gap-5 [&>li>*]:rounded-2xl' : 'gap-6'
+            }`}
+          >
             {posts.map((post, index) => (
               <React.Fragment key={post.id}>
                 <CarPostCard post={post} />
@@ -665,59 +668,6 @@ export default function CarPostsFeed({
               </React.Fragment>
             ))}
           </ul>
-        )}
-
-        {!refreshing && groupByMake && (
-          <>
-            <div className='mx-auto mt-2 w-full rounded'>
-              <FeedAd />
-            </div>
-            {posts
-              .reduce(
-                (
-                  acc: Array<{ make: string; posts: CarPostListItem[] }>,
-                  post: CarPostListItem
-                ) => {
-                  const existingMake = acc.find(
-                    (group) => group.make === post.make
-                  )
-                  if (existingMake) existingMake.posts.push(post)
-                  else acc.push({ make: post.make, posts: [post] })
-                  return acc
-                },
-                []
-              )
-              // Marques triées par ordre alphabétique.
-              .sort((a, b) => (a.make ?? '').localeCompare(b.make ?? ''))
-              .map((postsByMake) => (
-                <div key={postsByMake.make}>
-                  <div className='mt-6 flex items-center space-x-1 lg:space-x-2'>
-                    {makesWithLogos.includes(
-                      fromNameToId(postsByMake.make)
-                    ) && (
-                      <img
-                        src={`/car-makes/${fromNameToId(postsByMake.make)}.svg`}
-                        alt={postsByMake.make}
-                        // The BMW roundel becomes an unreadable white blob when
-                        // silhouetted (brightness-0 invert), so keep its real
-                        // colours on a small white chip.
-                        className={`h-8 object-contain ${
-                          fromNameToId(postsByMake.make) === 'bmw'
-                            ? 'rounded-full bg-white p-0.5'
-                            : 'opacity-80 brightness-0 invert'
-                        }`}
-                      />
-                    )}
-                    <h2>{postsByMake.make ?? ''}</h2>
-                  </div>
-                  <ul className='mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
-                    {postsByMake.posts.map((post) => (
-                      <CarPostCard key={post.id} post={post} />
-                    ))}
-                  </ul>
-                </div>
-              ))}
-          </>
         )}
 
         {loadingPosts && !refreshing && (
@@ -754,7 +704,10 @@ export default function CarPostsFeed({
           <button
             onClick={scrollToSearch}
             aria-label='Revenir à la recherche'
-            className='fixed bottom-6 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-xl shadow-brand-600/30 ring-4 ring-brand-600/20 transition hover:bg-brand-500 md:hidden'
+            className={`fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-xl shadow-brand-600/30 ring-4 ring-brand-600/20 transition hover:bg-brand-500 md:hidden ${
+              // Above the contact bar of a seller page.
+              merchantId ? 'bottom-24' : 'bottom-6'
+            }`}
           >
             <FontAwesomeIcon icon={faArrowUp} className='h-6 w-6' />
           </button>

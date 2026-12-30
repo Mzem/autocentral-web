@@ -83,19 +83,28 @@ export default async function MerchantView({
 
   const filters = fromQueryParamsToGetCarPostsFilters(searchParams)
   filters.merchantId = merchant.id
+  // A seller's page has no time limit, searches included.
+  if (filters.q) filters.broaden = true
   // API hiccup on the listings only: keep the seller's page up.
   const posts = await getCarPosts(filters).catch(() => [])
 
   return (
     <>
-      <MerchantHeader merchant={merchant} />
-      <div className='mb-8' />
-      <MerchantListings
-        merchantId={merchant.id}
-        initialPosts={posts}
-        initialFilters={filters}
-        isSearch={Object.keys(searchParams).length > 0}
-      />
+      <MerchantHeader merchant={merchant} selectedMake={filters.q} />
+      <section
+        id='stock'
+        className='mx-auto w-[92%] scroll-mt-16 pb-24 pt-8 xl:max-w-6xl md:pb-12'
+      >
+        <h2 className='text-2xl font-extrabold tracking-tight text-white lg:text-3xl'>
+          Le stock
+        </h2>
+        <MerchantListings
+          merchantId={merchant.id}
+          initialPosts={posts}
+          initialFilters={filters}
+          isSearch={Object.keys(searchParams).length > 0}
+        />
+      </section>
     </>
   )
 }

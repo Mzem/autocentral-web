@@ -73,7 +73,9 @@ function Content({ post }: { post: CarPost }) {
   const isTunisianCars = post.merchant?.id === TC_MERCHANT_ID
   // Featured sellers (Autocentral home) get the same treatment as the showroom:
   // their region and contact are shown.
-  const isFeatured = isFeaturedMerchant(post.merchant?.id)
+  // So do the partners, who connected their Page.
+  const isFeatured =
+    isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected
   // Only genuine Tunisian Cars sales and featured sellers expose the seller's
   // contact. On-behalf and external (scraped) listings show nothing here (their
   // contact is elsewhere).

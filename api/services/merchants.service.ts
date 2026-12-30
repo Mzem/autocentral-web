@@ -36,6 +36,10 @@ export interface Merchant {
   isConnected?: boolean
   /** Starred by the admin: own section on the home. */
   isStarred?: boolean
+  /** First photo of its latest cars on sale. */
+  photos?: string[]
+  /** Makes on sale, most frequent first. */
+  makes?: string[]
 }
 
 /** Section of the home: a starred seller and its latest listings. */

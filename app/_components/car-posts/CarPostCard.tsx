@@ -30,7 +30,7 @@ import EstimateButton from './EstimateButton'
  * admin, the listings of the featured and connected sellers carry the star /
  * edit / delete controls.
  *
- * Listings of a featured seller (Autocentral home) also carry the seller's
+ * Listings of a partner seller (featured or connected) also carry the seller's
  * contact: an "Appeler" pill on the photo and the region - as the Tunisian Cars
  * showroom cards do. Every other listing shows neither.
  *
@@ -57,14 +57,16 @@ export default function CarPostCard({
     ) : null
 
   const removed = !!post.isRemoved
-  const featured = !removed && isFeaturedMerchant(post.merchant?.id)
-  const manageable = featured || (!removed && !!post.merchant?.isConnected)
-  const region = featured ? post.region?.name : undefined
+  // Partner sellers = featured ones + those who connected their Page.
+  const partner =
+    !removed &&
+    (isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected)
+  const region = partner ? post.region?.name : undefined
   const title =
     post.title || `${post.make ?? ''} ${post.model ?? ''}`.trim() || 'Annonce'
   // Featured sellers' listings carry the WhatsApp number set at read time
   // (tc-contact.ts). On-behalf listings have none: only the owner's "Appeler".
-  const whatsapp = featured && post.whatsapp ? String(post.whatsapp) : undefined
+  const whatsapp = partner && post.whatsapp ? String(post.whatsapp) : undefined
 
   // No price: "Prix N.C." (or "Prix sur demande" for Tunisian Cars). Every
   // "Prix N.C." listing still on sale gets the "Estimer" button.
@@ -125,7 +127,7 @@ export default function CarPostCard({
           )}
         </div>
 
-        {featured && !post.isExpired && (post.phone || whatsapp) && (
+        {partner && !post.isExpired && (post.phone || whatsapp) && (
           <div className='absolute bottom-2.5 right-2.5 flex items-center gap-1.5'>
             {whatsapp && (
               <WhatsAppButton
@@ -140,7 +142,7 @@ export default function CarPostCard({
         )}
 
         {/* Star / edit / delete - only rendered for a logged-in merchant. */}
-        {manageable && (
+        {partner && (
           // Keyed: React drops the key of this card when it is rendered on the
           // server, and a neighbour would inherit the state of the controls.
           <AdminCarControls
