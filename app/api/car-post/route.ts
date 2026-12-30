@@ -6,6 +6,7 @@ import {
   updateCarPost
 } from '../../../api/services/car-posts.service'
 import { apiErrorResponse } from '../_apiError'
+import { revalidateSellers } from '../_revalidate'
 
 const num = (v: unknown) =>
   v === undefined || v === null || v === '' ? undefined : Number(v)
@@ -62,6 +63,7 @@ export async function PATCH(req: NextRequest) {
       description,
       num(phone)
     )
+    revalidateSellers()
     return Response.json({ message: 'ok' }, { status: 200 })
   } catch (e) {
     return apiErrorResponse(e)
@@ -72,6 +74,7 @@ export async function DELETE(req: NextRequest) {
   const { postId, authKey } = await req.json()
   try {
     await deleteCarPost(postId, authKey)
+    revalidateSellers()
     return Response.json({ message: 'ok' }, { status: 200 })
   } catch (e) {
     return apiErrorResponse(e)
@@ -82,6 +85,7 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData()
     await createCarPost(formData)
+    revalidateSellers()
     return Response.json({ message: 'ok' }, { status: 201 })
   } catch (e) {
     return apiErrorResponse(e)

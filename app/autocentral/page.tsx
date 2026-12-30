@@ -9,19 +9,23 @@ import {
   faGavel,
   faMagnifyingGlass,
   faStar,
+  faStore,
   faCarSide
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { getAuctions } from '../../api/services/auctions.service'
 import {
   CarPostListItem,
-  getCarPosts
+  getFeaturedCarPosts
 } from '../../api/services/car-posts.service'
-import FeaturedPosts from '../_components/autocentral/FeaturedPosts'
+import {
+  getStarredMerchants,
+  type StarredMerchant
+} from '../../api/services/merchants.service'
+import ConnectPageLink from '../_components/autocentral/ConnectPageLink'
+import CarPostCard from '../_components/car-posts/CarPostCard'
 import AddCarButton from '../_components/tunisiancars/AddCarButton'
 import FacebookSyncButton from '../_components/tunisiancars/FacebookSyncButton'
-import { newestFirst } from '../_lib/featured'
-import { FEATURED_MERCHANT_IDS } from '../_lib/site'
 import { acPageMetadata } from '../_lib/site-metadata'
 
 // Same page for every visitor: render once, refresh every 5 minutes.
@@ -32,11 +36,6 @@ export const metadata: Metadata = acPageMetadata({
   description:
     "Autocentral regroupe les annonces de voitures d'occasion de toute la Tunisie - sites d'annonces, pages Facebook et Instagram des vendeurs - dans un seul moteur de recherche. Estimation de prix et enchères de la douane. 100% gratuit."
 })
-
-// The API returns up to 150 listings per page for one merchant, available
-// ones first: fetch further pages only while a page is full of available ones.
-const MERCHANT_PAGE_SIZE = 150
-const MAX_PAGES = 5
 
 // What the site offers, as title-only tiles (the home has no image). The
 // auctions tile only while some auction is open (like the menu entry).
@@ -78,35 +77,50 @@ const NEW_CAR_TEASER_MAKES = [
   ['geely', 'Geely']
 ] as const
 
-/** Every listing of one seller that is neither hidden nor sold. */
-async function getAvailablePosts(
-  merchantId: string
-): Promise<CarPostListItem[]> {
-  const out: CarPostListItem[] = []
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const posts = await getCarPosts({ page, merchantId }, revalidate)
-    const available = posts.filter((p) => !p.isExpired && !p.isHidden)
-    out.push(...available)
-    if (posts.length < MERCHANT_PAGE_SIZE || available.length < posts.length)
-      break
-  }
-  return out
+/** A starred seller and its latest listings. */
+function SellerSection({ merchant, posts }: StarredMerchant) {
+  return (
+    <div className='mt-12 lg:mt-16'>
+      <div className='flex flex-wrap items-center justify-between gap-3'>
+        <h2 className='flex min-w-0 items-center gap-3 font-sans text-lg font-extrabold tracking-tight lg:text-xl'>
+          {merchant.avatar && (
+            <img
+              src={merchant.avatar}
+              alt=''
+              loading='lazy'
+              className='h-10 w-10 shrink-0 rounded-full object-cover'
+            />
+          )}
+          <span className='truncate'>{merchant.name}</span>
+        </h2>
+        <Link
+          href={`/${merchant.id}`}
+          className='inline-flex items-center gap-2 text-sm font-semibold text-brand-500 hover:underline'
+        >
+          Voir toutes ses annonces
+          <FontAwesomeIcon icon={faArrowRight} className='h-3 w-3' />
+        </Link>
+      </div>
+      <PostsGrid posts={posts} />
+    </div>
+  )
 }
 
-/** All the featured sellers' available listings, mixed, newest first. */
-async function getFeaturedPosts(): Promise<CarPostListItem[]> {
-  const lists = await Promise.all(
-    FEATURED_MERCHANT_IDS.map((merchantId) =>
-      // API unreachable: the home still renders, without this seller.
-      getAvailablePosts(merchantId).catch(() => [] as CarPostListItem[])
-    )
+function PostsGrid({ posts }: { posts: CarPostListItem[] }) {
+  return (
+    <ul className='mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
+      {posts.map((post) => (
+        <CarPostCard key={post.id} post={post} />
+      ))}
+    </ul>
   )
-  return newestFirst(lists.flat())
 }
 
 export default async function AutocentralHome() {
-  const [posts, auctions] = await Promise.all([
-    getFeaturedPosts(),
+  // API unreachable: the home still renders, without the listings.
+  const [posts, sellers, auctions] = await Promise.all([
+    getFeaturedCarPosts(revalidate).catch(() => []),
+    getStarredMerchants(revalidate).catch(() => []),
     getAuctions(revalidate)
   ])
 
@@ -162,17 +176,19 @@ export default async function AutocentralHome() {
         </div>
       </section>
 
-      {/* ───────── Annonces à la une (fond blanc) ───────── */}
+      {/* ───────── Mis en avant par l'admin (fond blanc) ─────────
+          Les annonces étoilées, puis une section par vendeur étoilé. */}
       <section className='bg-white text-ink-950'>
         <div className='mx-auto w-[92%] py-6 xl:max-w-6xl lg:py-10'>
-          <h2 className='inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand-500'>
-            <FontAwesomeIcon icon={faStar} className='h-4 w-4' />
-            Annonces à la une
-          </h2>
-
-          {/* Accès au moteur de recherche, avant la première annonce */}
-          <div className='mt-5 flex justify-center'>
-            <OtherSellersLink />
+          <div className='flex flex-wrap justify-center gap-3'>
+            <ConnectPageLink />
+            <Link
+              href='/vendeurs'
+              className='inline-flex items-center justify-center gap-2 rounded-full bg-ink-950 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-ink-800 sm:px-7'
+            >
+              <FontAwesomeIcon icon={faStore} className='h-4 w-4' />
+              Voir les vendeurs partenaires
+            </Link>
           </div>
 
           {/* Only rendered for a logged-in merchant. */}
@@ -181,12 +197,22 @@ export default async function AutocentralHome() {
             <AddCarButton />
           </div>
 
-          {/* Region + "Appeler" / WhatsApp on each card; edit / hide / sold
-              controls for a logged-in merchant. */}
-          <FeaturedPosts initialPosts={posts} />
+          {posts.length > 0 && (
+            <div className='mt-8'>
+              <h2 className='inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand-500'>
+                <FontAwesomeIcon icon={faStar} className='h-4 w-4' />
+                Annonces à la une
+              </h2>
+              <PostsGrid posts={posts} />
+            </div>
+          )}
 
-          {/* Fin de page : même accès au moteur de recherche */}
-          <div className='mt-12 flex justify-center lg:mt-16'>
+          {sellers.map((section) => (
+            <SellerSection key={section.merchant.id} {...section} />
+          ))}
+
+          {/* Fin de page : accès au moteur de recherche */}
+          <div className='mt-8 flex justify-center lg:mt-12'>
             <OtherSellersLink />
           </div>
         </div>

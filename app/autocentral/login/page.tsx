@@ -11,7 +11,7 @@ export default function AcLoginPage() {
     <div className='bg-black pb-16 pt-16 lg:pt-20'>
       <LoginForm
         nextPath='/'
-        subtitle='Connectez-vous pour gérer les annonces à la une.'
+        subtitle='Connectez-vous pour gérer les annonces.'
       />
     </div>
   )

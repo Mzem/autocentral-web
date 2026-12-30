@@ -21,10 +21,11 @@ export const AC_PREFIX = '/autocentral'
 export const TC_MERCHANT_ID = 'tunisian-cars'
 
 /**
- * Sellers whose listings make the "Annonces à la une" of the Autocentral home.
- * Their listings also show their contact everywhere: the region and the
+ * Sellers whose listings show their contact everywhere: the region and the
  * "Appeler" + WhatsApp buttons on the cards, the phone numbers in the detail.
- * The Tunisian Cars account manages them (add / edit / hide / sold).
+ * The Tunisian Cars account manages them (add / edit / hide / sold), as well as
+ * the sellers who connected their Facebook Page (`merchant.isConnected`).
+ * The home is not tied to them: it shows what the admin starred.
  */
 export const FEATURED_MERCHANT_IDS: readonly string[] = [
   'best-auto',

@@ -3,9 +3,13 @@ import { fetchJson, fetchNoContent } from './httpClient'
 const apiURL = process.env.API_URL!
 const apiKey = process.env.API_KEY!
 
+/** Cached answers about the sellers, their listings and the starred ones. */
+export const SELLERS_TAG = 'sellers'
+
 export async function apiGet<T>(
   path: string,
-  cacheInSeconds: number = 600
+  cacheInSeconds: number = 600,
+  tags?: string[]
 ): Promise<{ content: T; headers: Headers }> {
   const headers = new Headers({
     'X-API-KEY': apiKey
@@ -15,7 +19,7 @@ export async function apiGet<T>(
     headers,
     ...(cacheInSeconds === 0
       ? { cache: 'no-store' as RequestCache }
-      : { next: { revalidate: cacheInSeconds } })
+      : { next: { revalidate: cacheInSeconds, tags } })
   })
 }
 

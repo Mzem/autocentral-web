@@ -9,7 +9,8 @@ import {
   faTrash,
   faXmark,
   faImages,
-  faEyeSlash
+  faEyeSlash,
+  faStar
 } from '@fortawesome/free-solid-svg-icons'
 import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { fuelLabel } from '../../types'
@@ -58,8 +59,8 @@ async function failMessage(res: Response): Promise<string> {
 }
 
 /**
- * Edit / delete / hide / photo controls overlaid on a listing card, shown only
- * when a merchant is logged in. All mutations go through Next API routes which
+ * Star (= on the home) / edit / delete / hide / photo controls overlaid on a
+ * listing card, shown only when a merchant is logged in. All mutations go through Next API routes which
  * forward the key to the backend for validation + merchant scoping.
  */
 export default function AdminCarControls({ post }: { post: CarPostListItem }) {
@@ -67,6 +68,8 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Shown at once: some lists don't reload after router.refresh().
+  const [starred, setStarred] = useState(!!post.isStarred)
   const [imageUrls, setImageUrls] = useState<string[] | null>(null)
   const [loadingImages, setLoadingImages] = useState(false)
   const [form, setForm] = useState<Form>({
@@ -214,6 +217,33 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
     }
   }
 
+  const toggleStar = async (e: React.SyntheticEvent) => {
+    stopNav(e)
+    const next = !starred
+    setStarred(next)
+    try {
+      const res = await fetch('/api/car-post', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          postId: post.id,
+          authKey: key,
+          isFeatured: next ? 'true' : 'false'
+        })
+      })
+      if (!res.ok)
+        throw new Error(
+          res.status === 403
+            ? "réservé à l'administrateur du site"
+            : await failMessage(res)
+        )
+      router.refresh()
+    } catch (err) {
+      setStarred(!next)
+      alert(`Échec : ${(err as Error).message}`)
+    }
+  }
+
   const remove = async (e: React.SyntheticEvent) => {
     stopNav(e)
     if (!window.confirm('Supprimer définitivement cette annonce ?')) return
@@ -271,6 +301,18 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
   return (
     <>
       <div className='absolute right-2 top-2 z-10 flex gap-1.5'>
+        <button
+          type='button'
+          aria-label={starred ? "Retirer de l'accueil" : "Mettre sur l'accueil"}
+          title={starred ? "Retirer de l'accueil" : "Mettre sur l'accueil"}
+          aria-pressed={starred}
+          onClick={toggleStar}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg bg-black/60 backdrop-blur transition hover:bg-black/80 ${
+            starred ? 'text-[#facc15]' : 'text-white/60'
+          }`}
+        >
+          <FontAwesomeIcon icon={faStar} className='h-3.5 w-3.5' />
+        </button>
         <button
           type='button'
           aria-label='Modifier'

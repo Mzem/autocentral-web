@@ -26,9 +26,9 @@ import EstimateButton from './EstimateButton'
 
 /**
  * Standard listing card - the one used on the /annonces feed: a 4:3 photo with
- * the price + market-price symbol, then a black spec panel. No admin controls,
- * so it is safe to reuse for "similar" blocks where the ShowroomCars
- * edit/delete overlay should NOT appear.
+ * the price + market-price symbol, then a black spec panel. For a logged-in
+ * admin, the listings of the featured and connected sellers carry the star /
+ * edit / delete controls.
  *
  * Listings of a featured seller (Autocentral home) also carry the seller's
  * contact: an "Appeler" pill on the photo and the region - as the Tunisian Cars
@@ -58,6 +58,7 @@ export default function CarPostCard({
 
   const removed = !!post.isRemoved
   const featured = !removed && isFeaturedMerchant(post.merchant?.id)
+  const manageable = featured || (!removed && !!post.merchant?.isConnected)
   const region = featured ? post.region?.name : undefined
   const title =
     post.title || `${post.make ?? ''} ${post.model ?? ''}`.trim() || 'Annonce'
@@ -138,8 +139,15 @@ export default function CarPostCard({
           </div>
         )}
 
-        {/* Edit / hide / sold - only rendered for a logged-in merchant. */}
-        {featured && <AdminCarControls post={post} />}
+        {/* Star / edit / delete - only rendered for a logged-in merchant. */}
+        {manageable && (
+          // Keyed: React drops the key of this card when it is rendered on the
+          // server, and a neighbour would inherit the state of the controls.
+          <AdminCarControls
+            key={`${post.id}-${!!post.isStarred}`}
+            post={post}
+          />
+        )}
       </div>
 
       <div className='flex flex-col overflow-hidden bg-blackopac3 px-3 py-1.5 text-white'>

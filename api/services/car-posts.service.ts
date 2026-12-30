@@ -1,4 +1,5 @@
 import {
+  SELLERS_TAG,
   apiGet,
   apiPost,
   apiPatch,
@@ -42,6 +43,8 @@ export interface CarPostListItem {
   isExpired: boolean | undefined
   isHidden: boolean | undefined
   isOnBehalf: boolean | undefined
+  /** Starred by the admin: on the home. */
+  isStarred?: boolean
   /** Ad gone from its source: shown greyed in the estimates, can't be opened. */
   isRemoved?: boolean
 }
@@ -192,7 +195,9 @@ export async function getCarPosts(
 ): Promise<CarPostListItem[]> {
   try {
     const url = 'car-posts/' + generateCarPostsQueryParams(filters)
-    const { content } = await apiGet<CarPostListItem[]>(url, cacheInSeconds)
+    const { content } = await apiGet<CarPostListItem[]>(url, cacheInSeconds, [
+      SELLERS_TAG
+    ])
     return content.map(withTcContact)
   } catch (e) {
     console.error('GET car posts error')
@@ -239,10 +244,15 @@ export async function estimateCarPrice(params: {
   return content
 }
 
-export async function getFeaturedCarPosts(): Promise<CarPostListItem[]> {
+/** Listings starred by the admin, latest star first (home). */
+export async function getFeaturedCarPosts(
+  cacheInSeconds: number
+): Promise<CarPostListItem[]> {
   try {
     const url = 'car-posts/featured'
-    const { content } = await apiGet<CarPostListItem[]>(url, 120)
+    const { content } = await apiGet<CarPostListItem[]>(url, cacheInSeconds, [
+      SELLERS_TAG
+    ])
     return content.map(withTcContact)
   } catch (e) {
     console.error('GET featured car posts error')

@@ -141,11 +141,14 @@ function SectionLabel({
 export default function CarPostsFeed({
   initialPosts,
   featuredPosts,
-  initialFilters
+  initialFilters,
+  isComplete = false
 }: {
   initialPosts: CarPostListItem[]
   featuredPosts?: CarPostListItem[]
   initialFilters?: GetCarPostsFilters
+  /** `initialPosts` is the whole list: no further page to load. */
+  isComplete?: boolean
 }) {
   const pathname = usePathname()
   const pathnameSplit = pathname.split('/')
@@ -171,7 +174,7 @@ export default function CarPostsFeed({
   // Mobile "back to search" FAB - only once the search bar is scrolled away.
   const [showScrollTop, setShowScrollTop] = useState(false)
   const [hasMore, setHasMore] = useState(
-    initialPosts.length !== 0 && !merchantId
+    initialPosts.length !== 0 && !isComplete
   )
   const [, setSelectedPostId] = useState<string | null>(null)
 
@@ -282,7 +285,7 @@ export default function CarPostsFeed({
     setBroaden(false)
     const qp = generateCarPostsQueryParams(stateToFilters(1))
     if (merchantId) {
-      // Merchant page keeps the server round-trip (30-day filter is server-side).
+      // Merchant page keeps the server round-trip (its listings are grouped by make).
       window.location.href = '/' + merchantId + qp
       return
     }

@@ -4,10 +4,31 @@ import {
   getCarPosts
 } from '../../../../api/services/car-posts.service'
 
+// The API returns up to 150 listings per page for one merchant.
+const MAX_PAGES = 10
+
+async function getAllPosts(
+  authKey: string,
+  merchantId: string
+): Promise<CarPostListItem[]> {
+  const out: CarPostListItem[] = []
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const posts = await getCarPosts(
+      { page, includeHidden: true, authKey, merchantId },
+      0
+    )
+    // The API falls back to the key's own merchant for one it doesn't manage.
+    const own = posts.filter((p) => p.merchant?.id === merchantId)
+    if (own.length === 0) break
+    out.push(...own)
+  }
+  return out
+}
+
 // Admin-only: returns the merchant's listings INCLUDING hidden ones. The API
 // re-validates the key and scopes results to the merchants it manages.
-// Optional `merchantIds`: listings of those merchants (the featured sellers of
-// the Autocentral home) instead of the key's own merchant.
+// Optional `merchantIds`: every listing of those merchants (seller pages)
+// instead of the key's own merchant.
 export async function POST(req: NextRequest) {
   const { authKey, merchantIds } = await req.json()
   if (!authKey) return Response.json([], { status: 200 })
@@ -18,20 +39,11 @@ export async function POST(req: NextRequest) {
       const lists = await Promise.all(
         merchantIds
           .filter((id): id is string => typeof id === 'string')
-          .map((merchantId) =>
-            getCarPosts(
-              { page: 1, includeHidden: true, authKey, merchantId },
-              0
-            ).catch(() => [] as CarPostListItem[])
+          .map((id) =>
+            getAllPosts(authKey, id).catch(() => [] as CarPostListItem[])
           )
       )
-      // The API falls back to the key's own merchant for one it doesn't
-      // manage: keep each list to the merchant asked for.
-      return Response.json(
-        lists.flatMap((posts, i) =>
-          posts.filter((p) => p.merchant?.id === merchantIds[i])
-        )
-      )
+      return Response.json(lists.flat())
     }
     const posts = await getCarPosts(
       { page: 1, includeHidden: true, authKey },

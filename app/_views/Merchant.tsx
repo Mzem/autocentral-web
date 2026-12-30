@@ -1,11 +1,8 @@
 import { Metadata } from 'next'
 import { cache } from 'react'
-import {
-  CarPostListItem,
-  getCarPosts
-} from '../../api/services/car-posts.service'
+import { getCarPosts } from '../../api/services/car-posts.service'
 import { getMerchant as fetchMerchant } from '../../api/services/merchants.service'
-import CarPostsFeed from '../_components/car-posts/CarPosts'
+import MerchantListings from '../_components/autocentral/MerchantListings'
 import MerchantHeader from '../_components/MerchantHeader'
 import { fromQueryParamsToGetCarPostsFilters } from '../helpers'
 import { notFound } from 'next/navigation'
@@ -81,38 +78,24 @@ export default async function MerchantView({
   const merchant = isMerchantSlug(params.merchantId)
     ? await getMerchant(params.merchantId)
     : null
-  let posts: CarPostListItem[] = []
-  let filters
-  if (merchant) {
-    filters = fromQueryParamsToGetCarPostsFilters(searchParams)
-    filters.merchantId = merchant.id
-    try {
-      posts = await getCarPosts(filters)
-    } catch {
-      // API hiccup on the listings only: keep the seller's page up.
-      posts = []
-    }
-    // Only the last 30 days on the seller's page (the rest stays browsable in
-    // the global search engine). publishedAt is the "DD/MM/YYYY" (fr) string.
-    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000
-    posts = posts.filter((post) => {
-      const [d, m, y] = (post.publishedAt || '').split('/').map(Number)
-      if (!d || !m || !y) return true
-      return new Date(y, m - 1, d).getTime() >= cutoff
-    })
-  }
   // Unknown seller: a real 404 (not an empty 200 page search engines index).
   if (!merchant) notFound()
 
+  const filters = fromQueryParamsToGetCarPostsFilters(searchParams)
+  filters.merchantId = merchant.id
+  // API hiccup on the listings only: keep the seller's page up.
+  const posts = await getCarPosts(filters).catch(() => [])
+
   return (
     <>
-      {merchant && (
-        <>
-          <MerchantHeader merchant={merchant} />
-          <div className='mb-8' />
-          <CarPostsFeed initialPosts={posts} initialFilters={filters} />
-        </>
-      )}
+      <MerchantHeader merchant={merchant} />
+      <div className='mb-8' />
+      <MerchantListings
+        merchantId={merchant.id}
+        initialPosts={posts}
+        initialFilters={filters}
+        isSearch={Object.keys(searchParams).length > 0}
+      />
     </>
   )
 }
