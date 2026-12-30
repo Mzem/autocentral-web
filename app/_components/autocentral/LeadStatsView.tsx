@@ -5,7 +5,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { contacts, type LeadCounts, type LeadStats } from '../../_lib/leadStats'
 import { useMerchantKey } from '../../_lib/useMerchantKey'
 
-const PERIODS = [7, 30, 90]
+const PERIODS = [
+  { days: 1, label: 'Dernières 24h' },
+  { days: 7, label: '7 jours' },
+  { days: 30, label: '30 jours' },
+  { days: 90, label: '90 jours' }
+]
 const SEARCH_DELAY_MS = 300
 /** Rows shown before "Afficher plus" (sorting always covers all of them). */
 const PAGE_SIZE = 50
@@ -165,13 +170,15 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
 /**
  * Views and contact clicks per seller. An account sees its own sellers; the
  * super admin (`tunisian-cars`) sees every professional seller and can search
- * them by name, which filters every figure of the page.
+ * them by name, which filters every figure of the page. Ticking a seller fills
+ * the search with it: the list stays, so another one can be ticked instead.
  */
 export default function LeadStatsView() {
   const { key, ready } = useMerchantKey()
-  const [days, setDays] = useState(30)
+  const [days, setDays] = useState(PERIODS[0].days)
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
+  const [selected, setSelected] = useState<{ id: string; name: string }>()
   const [stats, setStats] = useState<LeadStats | null>(null)
   const [error, setError] = useState('')
 
@@ -187,7 +194,12 @@ export default function LeadStatsView() {
     fetch('/api/admin/stats', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ authKey: key, days, search })
+      body: JSON.stringify({
+        authKey: key,
+        days,
+        search,
+        merchantId: selected?.id
+      })
     })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status))
@@ -206,15 +218,20 @@ export default function LeadStatsView() {
     return () => {
       active = false
     }
-  }, [key, days, search])
+  }, [key, days, search, selected?.id])
+
+  const filter = selected?.name ?? search
 
   return (
     <div className='mx-auto w-[92%] pb-16 pt-20 text-white xl:max-w-6xl'>
-      {key && (stats?.allSellers || draft) && (
+      {key && (stats?.allSellers || draft || selected) && (
         <input
           type='search'
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          value={selected ? selected.name : draft}
+          onChange={(e) => {
+            setSelected(undefined)
+            setDraft(e.target.value)
+          }}
           maxLength={100}
           aria-label='Rechercher un vendeur pro'
           placeholder='Rechercher un vendeur pro'
@@ -232,15 +249,15 @@ export default function LeadStatsView() {
       <div className='mt-5 flex flex-wrap items-center gap-2'>
         {PERIODS.map((p) => (
           <button
-            key={p}
+            key={p.days}
             type='button'
-            aria-pressed={days === p}
-            onClick={() => setDays(p)}
+            aria-pressed={days === p.days}
+            onClick={() => setDays(p.days)}
             className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
-              days === p ? 'bg-white text-black' : 'bg-white/10'
+              days === p.days ? 'bg-white text-black' : 'bg-white/10'
             }`}
           >
-            {p} jours
+            {p.label}
           </button>
         ))}
       </div>
@@ -272,24 +289,45 @@ export default function LeadStatsView() {
             ))}
           </dl>
 
+          {stats.merchants.length > 0 && (
+            <Table
+              title='Par vendeur'
+              head='Vendeur'
+              rows={stats.merchants}
+              rowKey={(r) => r.merchantId}
+              text={(r) => r.name}
+              cell={(r) => (
+                <div className='flex items-center'>
+                  {stats.allSellers && (
+                    <label className='-my-2 -ml-3 cursor-pointer py-2 pl-3 pr-3'>
+                      <input
+                        type='checkbox'
+                        checked={selected?.id === r.merchantId}
+                        onChange={(e) =>
+                          setSelected(
+                            e.target.checked
+                              ? { id: r.merchantId, name: r.name }
+                              : undefined
+                          )
+                        }
+                        aria-label={`Sélectionner ${r.name}`}
+                        className='block h-4 w-4 cursor-pointer accent-brand-600'
+                      />
+                    </label>
+                  )}
+                  <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
+                </div>
+              )}
+            />
+          )}
           {stats.days.length === 0 ? (
             <p className='mt-8 text-sm text-white/60'>
-              {search
-                ? `Rien d'enregistré sur cette période pour « ${search} ».`
+              {filter
+                ? `Rien d'enregistré sur cette période pour « ${filter} ».`
                 : "Rien d'enregistré sur cette période."}
             </p>
           ) : (
             <>
-              <Table
-                title='Par vendeur'
-                head='Vendeur'
-                rows={stats.merchants}
-                rowKey={(r) => r.merchantId}
-                text={(r) => r.name}
-                cell={(r) => (
-                  <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
-                )}
-              />
               <Table
                 title='Par annonce'
                 head='Annonce'
