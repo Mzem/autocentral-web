@@ -34,6 +34,12 @@ export const FEATURED_MERCHANT_IDS: readonly string[] = [
 export const isFeaturedMerchant = (merchantId?: string | null): boolean =>
   !!merchantId && FEATURED_MERCHANT_IDS.includes(merchantId)
 
+/** Test accounts: their page stays reachable but out of search engines. */
+export const NOINDEX_MERCHANT_IDS: readonly string[] = [
+  'testeur',
+  'testing-account'
+]
+
 export type ContactNumber = { display: string; intl: string; e164: string }
 
 /** WhatsApp line for the sellers who want to join (`/connecter-ma-page`). */

@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
-import { getCarPost as fetchCarPost } from '../../api/services/car-posts.service'
+import {
+  CarPost,
+  getCarPost as fetchCarPost
+} from '../../api/services/car-posts.service'
 import CarPostDetail from '../_components/tunisiancars/CarPostDetail'
+import { carJsonLd } from '../_lib/car-json-ld'
 import { AC_URL } from '../_lib/site'
 import { dotNumber } from '../helpers'
 import { fuelLabel } from '../types'
@@ -23,6 +27,24 @@ const isCarPostId = (s?: string): boolean =>
   !/[./\\]/.test(s) &&
   s.length <= 80
 
+const postName = (post: CarPost): string =>
+  post.title ||
+  [post.make, post.model, post.year].filter(Boolean).join(' ') ||
+  "Voiture d'occasion"
+
+const postDescription = (post: CarPost): string =>
+  [
+    postName(post),
+    post.price ? `${dotNumber(post.price)} DT` : null,
+    post.km != null ? `${dotNumber(post.km)} km` : null,
+    post.fuel ? fuelLabel(post.fuel) : null,
+    post.gearbox,
+    post.region?.name,
+    "voiture d'occasion en Tunisie"
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
 /** Metadata of a listing page (`autocentral.tn/annonces/[id]`). */
 export async function annonceMetadata(
   id: string | undefined
@@ -41,22 +63,8 @@ export async function annonceMetadata(
     return { title: `Annonce introuvable | ${SITE_NAME}`, robots: 'noindex' }
   }
 
-  const name =
-    post.title ||
-    [post.make, post.model, post.year].filter(Boolean).join(' ') ||
-    "Voiture d'occasion"
-  const title = `${name} | ${SITE_NAME}`
-  const description = [
-    name,
-    post.price ? `${dotNumber(post.price)} DT` : null,
-    post.km != null ? `${dotNumber(post.km)} km` : null,
-    post.fuel ? fuelLabel(post.fuel) : null,
-    post.gearbox,
-    post.region?.name,
-    "voiture d'occasion en Tunisie"
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const title = `${postName(post)} | ${SITE_NAME}`
+  const description = postDescription(post)
   const images = [post.images[0] || SHARE_IMAGE]
   return {
     title,
@@ -87,6 +95,12 @@ export default async function AnnonceDetail({ id }: { id: string }) {
 
   return (
     <div className='mt-14 min-h-screen bg-white text-ink-950 lg:mt-16'>
+      <script
+        type='application/ld+json'
+        dangerouslySetInnerHTML={{
+          __html: carJsonLd(post, postName(post), postDescription(post))
+        }}
+      />
       <CarPostDetail post={post} />
     </div>
   )

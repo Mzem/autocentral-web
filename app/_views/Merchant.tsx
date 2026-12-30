@@ -6,7 +6,7 @@ import MerchantListings from '../_components/autocentral/MerchantListings'
 import MerchantHeader from '../_components/MerchantHeader'
 import { fromQueryParamsToGetCarPostsFilters } from '../helpers'
 import { notFound } from 'next/navigation'
-import { AC_URL } from '../_lib/site'
+import { AC_URL, NOINDEX_MERCHANT_IDS } from '../_lib/site'
 
 // A real merchant slug is lowercase alphanumerics + hyphens (e.g. "tunisian-cars").
 // Anything else is an asset request (favicon.ico, race_flag.svg) or a bot probe
@@ -55,6 +55,9 @@ export async function merchantMetadata(
     title,
     description,
     alternates: { canonical: url },
+    ...(NOINDEX_MERCHANT_IDS.includes(merchant.id)
+      ? { robots: 'noindex' }
+      : {}),
     openGraph: {
       type: 'website',
       url,

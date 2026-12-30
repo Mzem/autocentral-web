@@ -29,9 +29,9 @@ function CarMakes({ carMakes }: CarMakesProps) {
     <div className='mt-8 lg:mt-16 text-white'>
       {carMakes.length > 0 && (
         <>
-          <p className='text-left w-full text-xl lg:text-2xl'>
+          <h1 className='text-left w-full text-xl lg:text-2xl'>
             Fiches techniques & motorisations
-          </p>
+          </h1>
           {/* <div className='flex space-x-1 items-center text-left w-full text-m lg:text-l'>
             <span>Par</span>
             <button

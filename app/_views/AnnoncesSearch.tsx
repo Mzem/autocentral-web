@@ -50,6 +50,9 @@ export default async function AnnoncesSearch({
       {/* Black strip under the fixed (translucent) header; the white search
           band (full width) follows directly. */}
       <div className='h-14 bg-black lg:h-16' />
+      <h1 className='mx-auto w-[92%] pt-3 text-lg font-extrabold leading-tight tracking-tight lg:pt-4 lg:text-2xl xl:max-w-6xl'>
+        Voitures d&apos;occasion en Tunisie
+      </h1>
       <CarPostsFeed
         initialPosts={initialPosts}
         initialFilters={filters}
