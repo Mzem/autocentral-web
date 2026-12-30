@@ -78,7 +78,11 @@ const NEW_CAR_TEASER_MAKES = [
 ] as const
 
 /** A starred seller and its latest listings. */
-function SellerSection({ merchant, posts }: StarredMerchant) {
+function SellerSection({
+  merchant,
+  posts,
+  priority
+}: StarredMerchant & { priority: boolean }) {
   return (
     <div className='mt-12 lg:mt-16'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
@@ -101,16 +105,27 @@ function SellerSection({ merchant, posts }: StarredMerchant) {
           <FontAwesomeIcon icon={faArrowRight} className='h-3 w-3' />
         </Link>
       </div>
-      <PostsGrid posts={posts} />
+      <PostsGrid posts={posts} priority={priority} />
     </div>
   )
 }
 
-function PostsGrid({ posts }: { posts: CarPostListItem[] }) {
+/** `priority`: first listings of the page, the first photo is loaded at once. */
+function PostsGrid({
+  posts,
+  priority
+}: {
+  posts: CarPostListItem[]
+  priority: boolean
+}) {
   return (
     <ul className='mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
-      {posts.map((post) => (
-        <CarPostCard key={post.id} post={post} />
+      {posts.map((post, index) => (
+        <CarPostCard
+          key={post.id}
+          post={post}
+          priority={priority && index === 0}
+        />
       ))}
     </ul>
   )
@@ -203,12 +218,16 @@ export default async function AutocentralHome() {
                 <FontAwesomeIcon icon={faStar} className='h-4 w-4' />
                 Annonces à la une
               </h2>
-              <PostsGrid posts={posts} />
+              <PostsGrid posts={posts} priority />
             </div>
           )}
 
-          {sellers.map((section) => (
-            <SellerSection key={section.merchant.id} {...section} />
+          {sellers.map((section, index) => (
+            <SellerSection
+              key={section.merchant.id}
+              {...section}
+              priority={posts.length === 0 && index === 0}
+            />
           ))}
 
           {/* Fin de page : accès au moteur de recherche */}

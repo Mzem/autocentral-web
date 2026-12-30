@@ -664,8 +664,8 @@ export default function CarPostsFeed({
               merchantId ? 'gap-5 [&>li>*]:rounded-2xl' : 'gap-6'
             }`}
           >
-            {posts.map((post) => (
-              <CarPostCard key={post.id} post={post} />
+            {posts.map((post, index) => (
+              <CarPostCard key={post.id} post={post} priority={index === 0} />
             ))}
           </ul>
         )}

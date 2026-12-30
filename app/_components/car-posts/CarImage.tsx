@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { OfflineReason } from '../../../api/services/car-posts.service'
 
 /**
@@ -8,21 +8,34 @@ import type { OfflineReason } from '../../../api/services/car-posts.service'
  * load (e.g. an external tayara/automobile image the source has since removed),
  * it swaps to an explicit "photo indisponible" placeholder instead of a broken
  * image icon, so the listing still shows.
+ *
+ * `priority`: the main photo of the page (first card, listing photo). It is
+ * requested right away, before the others, instead of waiting for the layout.
  */
 export default function CarImage({
   src,
   alt,
   className,
+  priority = false,
   onLoad,
   onError
 }: {
   src?: string
   alt?: string
   className?: string
+  priority?: boolean
   onLoad?: () => void
   onError?: () => void
 }) {
   const [failed, setFailed] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
+
+  // A photo that failed before React took over the page fired its error event
+  // with nobody listening.
+  useEffect(() => {
+    const img = imgRef.current
+    if (img?.complete && img.naturalWidth === 0) setFailed(true)
+  }, [])
 
   if (!src || failed) {
     return (
@@ -57,9 +70,11 @@ export default function CarImage({
 
   return (
     <img
+      ref={imgRef}
       src={src}
       alt={alt}
-      loading='lazy'
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       onLoad={onLoad}
       onError={() => {
         setFailed(true)

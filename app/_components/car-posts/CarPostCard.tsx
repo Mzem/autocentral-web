@@ -46,10 +46,13 @@ import EstimateButton from './EstimateButton'
 export default function CarPostCard({
   post,
   replaceNav = false,
+  priority = false,
   action
 }: {
   post: CarPostListItem
   replaceNav?: boolean
+  /** First card of the page: its photo is loaded before the others. */
+  priority?: boolean
   /** Admin button over the card, outside its link. */
   action?: ReactNode
 }) {
@@ -101,6 +104,7 @@ export default function CarPostCard({
         <CarImage
           src={post.image}
           alt={post.title}
+          priority={priority}
           className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
         />
         {removed ? (

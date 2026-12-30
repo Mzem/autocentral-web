@@ -41,8 +41,9 @@ export default function DetailGallery({
   const [index, setIndex] = useState(0)
   const [full, setFull] = useState(false)
   // False while the current photo is still loading → show a loader instead of
-  // keeping the previous photo on screen during a next/prev navigation.
-  const [loaded, setLoaded] = useState(false)
+  // keeping the previous photo on screen during a next/prev navigation. The
+  // first photo is never hidden: it must show before React is ready.
+  const [loaded, setLoaded] = useState(true)
   const startX = useRef<number | null>(null)
 
   const current = Math.min(index, Math.max(n - 1, 0))
@@ -123,6 +124,7 @@ export default function DetailGallery({
           key={current}
           src={list[current]}
           alt=''
+          priority
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
           className={`h-full w-full object-cover transition-opacity duration-200 ${

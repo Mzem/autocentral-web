@@ -1,6 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
-
 const GTM_ID = 'GTM-WCL5QGNS'
 const GA_ID = 'G-NP3EXHPXDR'
 
@@ -8,6 +5,9 @@ const GA_ID = 'G-NP3EXHPXDR'
  * Audience measurement of autocentral.tn: Google Tag Manager (Clarity…) and
  * Google Analytics. Only in the Autocentral layout: Tunisian Cars is not
  * measured, so its visits never mix with these figures.
+ *
+ * Analytics has its own queue (`gaLayer`): in the `dataLayer` of Tag Manager,
+ * its `config` command made Tag Manager download gtag.js a second time.
  */
 export default function AnalyticsTags() {
   return (
@@ -31,20 +31,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </noscript>
       <script
         async
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+        src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}&l=gaLayer`}
       ></script>
       <script
         dangerouslySetInnerHTML={{
           __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
+              window.gaLayer = window.gaLayer || [];
+              function gtag(){gaLayer.push(arguments);}
               gtag('js', new Date());
               gtag('config', '${GA_ID}');
             `
         }}
       />
-      <Analytics />
-      <SpeedInsights />
     </>
   )
 }
