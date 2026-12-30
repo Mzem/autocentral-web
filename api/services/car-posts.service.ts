@@ -367,6 +367,14 @@ export async function deleteCarPost(
   }
 }
 
+/** Puts a deleted ad back online. */
+export async function reactivateCarPost(
+  id: string,
+  authKey: string
+): Promise<void> {
+  await apiPost(`car-posts/${id}/reactivate`, { authKey })
+}
+
 export async function createCarPost(formData: FormData): Promise<unknown> {
   try {
     return await apiPostFormData('car-posts', formData)

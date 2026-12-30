@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { CarPostListItem } from '../../../api/services/car-posts.service'
 import CarPostCard from '../car-posts/CarPostCard'
+import ReactivateButton from './ReactivateButton'
 
 /**
  * Admin: the ads of a seller that are no longer online, those deleted by the
- * admin first, then those gone from the seller's Page.
+ * admin first, then those gone from the seller's Page. Each can be put back online.
  */
 export default function DeletedListings({
   merchantId,
@@ -15,6 +17,7 @@ export default function DeletedListings({
   merchantId: string
   authKey: string
 }) {
+  const router = useRouter()
   const [posts, setPosts] = useState<CarPostListItem[] | 'loading' | 'error'>(
     'loading'
   )
@@ -64,7 +67,25 @@ export default function DeletedListings({
       </p>
       <ul className='mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 [&>li>*]:rounded-2xl'>
         {posts.map((post) => (
-          <CarPostCard key={post.id} post={post} />
+          <CarPostCard
+            key={post.id}
+            post={post}
+            action={
+              <ReactivateButton
+                postId={post.id}
+                authKey={authKey}
+                onDone={() => {
+                  setPosts((list) =>
+                    Array.isArray(list)
+                      ? list.filter((p) => p.id !== post.id)
+                      : list
+                  )
+                  // The stock, behind the button, gets it back.
+                  router.refresh()
+                }}
+              />
+            }
+          />
         ))}
       </ul>
     </>

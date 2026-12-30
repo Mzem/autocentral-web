@@ -182,7 +182,15 @@ function Content({ post }: { post: CarPost }) {
     <div className='mt-3 flex flex-col gap-3 rounded-lg bg-ink-50 p-4 ring-1 ring-ink-100'>
       <p className='inline-flex items-center gap-2 text-sm font-bold'>
         <FontAwesomeIcon icon={faShop} className='h-4 w-4 text-brand-500' />
-        Vendu par {sellerName}
+        <span>
+          Vendu par{' '}
+          <Link
+            href={`/${post.merchant.id}`}
+            className='text-brand-600 underline underline-offset-4 hover:text-brand-500'
+          >
+            {sellerName}
+          </Link>
+        </span>
       </p>
       <div className='flex flex-col gap-2.5'>
         {phones.map((phone) => {

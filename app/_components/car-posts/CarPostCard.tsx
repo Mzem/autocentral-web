@@ -45,10 +45,13 @@ import EstimateButton from './EstimateButton'
  */
 export default function CarPostCard({
   post,
-  replaceNav = false
+  replaceNav = false,
+  action
 }: {
   post: CarPostListItem
   replaceNav?: boolean
+  /** Admin button over the card, outside its link. */
+  action?: ReactNode
 }) {
   const spec = (icon: IconDefinition, value: ReactNode) =>
     value ? (
@@ -199,7 +202,7 @@ export default function CarPostCard({
   )
 
   return (
-    <li className='w-full list-none'>
+    <li className='relative w-full list-none'>
       {post.isRemoved ? (
         <div
           aria-disabled='true'
@@ -220,6 +223,7 @@ export default function CarPostCard({
           {card}
         </Link>
       )}
+      {action}
     </li>
   )
 }
