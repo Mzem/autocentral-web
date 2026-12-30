@@ -5,13 +5,22 @@ export type LeadCounts = {
   source: number
 }
 
+export type SellerStats = LeadCounts & {
+  merchantId: string
+  name: string
+  /** Connected its Facebook Page through the official Meta login. */
+  isConnected: boolean
+  /** Starred by the admin on the sellers page. */
+  isStarred: boolean
+}
+
 /** Response of the API's `lead-events/stats`. */
 export type LeadStats = {
   /** Super admin: every professional seller, searchable by name. */
   allSellers: boolean
   totals: LeadCounts
   days: Array<LeadCounts & { day: string }>
-  merchants: Array<LeadCounts & { merchantId: string; name: string }>
+  merchants: SellerStats[]
   posts: Array<
     LeadCounts & { postId: string; title: string; merchantId: string }
   >

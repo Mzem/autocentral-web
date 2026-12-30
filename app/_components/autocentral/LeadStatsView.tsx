@@ -2,7 +2,14 @@
 
 import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
-import { contacts, type LeadCounts, type LeadStats } from '../../_lib/leadStats'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faStar } from '@fortawesome/free-solid-svg-icons'
+import {
+  contacts,
+  type LeadCounts,
+  type LeadStats,
+  type SellerStats
+} from '../../_lib/leadStats'
 import { useMerchantKey } from '../../_lib/useMerchantKey'
 
 const PERIODS = [
@@ -167,18 +174,40 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
+/** "FB" = really connected its Facebook Page; star = starred on /vendeurs. */
+function SellerTags({ seller }: { seller: SellerStats }) {
+  return (
+    <span className='ml-2 inline-flex shrink-0 items-center gap-1.5'>
+      {seller.isConnected && (
+        <span
+          title='Page Facebook connectée'
+          className='rounded bg-[#1877f2] px-1.5 py-0.5 text-[0.65rem] font-bold leading-none text-white'
+        >
+          FB
+        </span>
+      )}
+      {seller.isStarred && (
+        <span title='Vendeur étoilé' className='text-[#facc15]'>
+          <FontAwesomeIcon icon={faStar} className='h-3.5 w-3.5' />
+          <span className='sr-only'>Vendeur étoilé</span>
+        </span>
+      )}
+    </span>
+  )
+}
+
 /**
  * Views and contact clicks per seller. An account sees its own sellers; the
  * super admin (`tunisian-cars`) sees every professional seller and can search
  * them by name, which filters every figure of the page. Ticking a seller fills
- * the search with it: the list stays, so another one can be ticked instead.
+ * the search with it and hides the others until it is unticked.
  */
 export default function LeadStatsView() {
   const { key, ready } = useMerchantKey()
   const [days, setDays] = useState(PERIODS[0].days)
   const [draft, setDraft] = useState('')
   const [search, setSearch] = useState('')
-  const [selected, setSelected] = useState<{ id: string; name: string }>()
+  const [selected, setSelected] = useState<SellerStats>()
   const [stats, setStats] = useState<LeadStats | null>(null)
   const [error, setError] = useState('')
 
@@ -198,7 +227,7 @@ export default function LeadStatsView() {
         authKey: key,
         days,
         search,
-        merchantId: selected?.id
+        merchantId: selected?.merchantId
       })
     })
       .then(async (res) => {
@@ -218,9 +247,22 @@ export default function LeadStatsView() {
     return () => {
       active = false
     }
-  }, [key, days, search, selected?.id])
+  }, [key, days, search, selected?.merchantId])
 
   const filter = selected?.name ?? search
+  // The ticked seller keeps its row, even without activity on the period:
+  // unticking it brings the others back.
+  const sellers = !selected
+    ? stats?.merchants ?? []
+    : [
+        stats?.merchants.find((m) => m.merchantId === selected.merchantId) ?? {
+          ...selected,
+          view: 0,
+          call: 0,
+          whatsapp: 0,
+          source: 0
+        }
+      ]
 
   return (
     <div className='mx-auto w-[92%] pb-16 pt-20 text-white xl:max-w-6xl'>
@@ -289,11 +331,11 @@ export default function LeadStatsView() {
             ))}
           </dl>
 
-          {stats.merchants.length > 0 && (
+          {sellers.length > 0 && (
             <Table
               title='Par vendeur'
               head='Vendeur'
-              rows={stats.merchants}
+              rows={sellers}
               rowKey={(r) => r.merchantId}
               text={(r) => r.name}
               cell={(r) => (
@@ -302,13 +344,9 @@ export default function LeadStatsView() {
                     <label className='-my-2 -ml-3 cursor-pointer py-2 pl-3 pr-3'>
                       <input
                         type='checkbox'
-                        checked={selected?.id === r.merchantId}
+                        checked={selected?.merchantId === r.merchantId}
                         onChange={(e) =>
-                          setSelected(
-                            e.target.checked
-                              ? { id: r.merchantId, name: r.name }
-                              : undefined
-                          )
+                          setSelected(e.target.checked ? r : undefined)
                         }
                         aria-label={`Sélectionner ${r.name}`}
                         className='block h-4 w-4 cursor-pointer accent-brand-600'
@@ -316,6 +354,7 @@ export default function LeadStatsView() {
                     </label>
                   )}
                   <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
+                  {stats.allSellers && <SellerTags seller={r} />}
                 </div>
               )}
             />
