@@ -31,8 +31,6 @@ import {
 import { dotNumber } from '../../helpers'
 import { Fuel, fuelLabel } from '../../types'
 import RangeSlider from '../RangeSlider'
-import FeedAd from '../ads/FeedAd'
-import FeedAd2 from '../ads/FeedAd2'
 import FeaturedCarPosts from './FeaturedCarPosts'
 import CarPostCard from './CarPostCard'
 
@@ -637,18 +635,13 @@ export default function CarPostsFeed({
         )}
 
         {!refreshing && featuredPosts && featuredPosts.length > 0 && (
-          <>
-            <FeaturedCarPosts
-              posts={featuredPosts}
-              onSelect={(postId) => {
-                setSelectedPostId(postId)
-                window.history.pushState(null, '', `/annonces/${postId}`)
-              }}
-            />
-            <div className='mx-auto mt-2 w-full rounded'>
-              <FeedAd />
-            </div>
-          </>
+          <FeaturedCarPosts
+            posts={featuredPosts}
+            onSelect={(postId) => {
+              setSelectedPostId(postId)
+              window.history.pushState(null, '', `/annonces/${postId}`)
+            }}
+          />
         )}
 
         {!refreshing && (
@@ -657,15 +650,8 @@ export default function CarPostsFeed({
               merchantId ? 'gap-5 [&>li>*]:rounded-2xl' : 'gap-6'
             }`}
           >
-            {posts.map((post, index) => (
-              <React.Fragment key={post.id}>
-                <CarPostCard post={post} />
-                {index === 5 && (
-                  <li className='col-span-full list-none'>
-                    <FeedAd2 />
-                  </li>
-                )}
-              </React.Fragment>
+            {posts.map((post) => (
+              <CarPostCard key={post.id} post={post} />
             ))}
           </ul>
         )}
@@ -676,16 +662,9 @@ export default function CarPostsFeed({
           </button>
         )}
         {!hasMore && !loadingPosts && (
-          <>
-            <p className='mt-12 text-center text-lg lg:text-xl'>
-              {posts.length > 0 ? 'Fin des résultats.' : 'Aucun résultat.'}
-            </p>
-            {posts.length === 0 && (
-              <div className='mx-auto mt-2 w-full rounded'>
-                <FeedAd2 />
-              </div>
-            )}
-          </>
+          <p className='mt-12 text-center text-lg lg:text-xl'>
+            {posts.length > 0 ? 'Fin des résultats.' : 'Aucun résultat.'}
+          </p>
         )}
 
         <div ref={loadMoreRef} className='h-1 w-full' />

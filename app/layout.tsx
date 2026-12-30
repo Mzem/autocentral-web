@@ -19,7 +19,7 @@ const display = Sora({
 
 /**
  * Root layout shared by BOTH sites served by this app (see `_lib/site.ts`):
- * only what is truly common lives here - fonts, global CSS, ads tag.
+ * only what is truly common lives here - fonts, global CSS.
  *
  * Everything site-specific (title, favicons, manifest, header, footer…) is in
  * the site layouts: `(tc)/layout.tsx` for tunisiancars.com.tn and
@@ -41,12 +41,8 @@ export default function RootLayout({
         <meta name='supported-color-schemes' content='light' />
         <meta name='darkreader-lock' />
 
+        {/* AdSense: ownership tag only (as public/ads.txt), no ad is served. */}
         <meta name='google-adsense-account' content='ca-pub-6991672787454088' />
-        <script
-          async
-          src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6991672787454088'
-          crossOrigin='anonymous'
-        ></script>
       </head>
 
       <body className='flex flex-col min-h-screen bg-black text-white'>
