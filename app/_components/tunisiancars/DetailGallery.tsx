@@ -125,6 +125,7 @@ export default function DetailGallery({
           src={list[current]}
           alt=''
           priority
+          sizes='(min-width: 672px) 672px, 100vw'
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
           className={`h-full w-full object-cover transition-opacity duration-200 ${

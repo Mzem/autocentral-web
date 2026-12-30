@@ -9,7 +9,7 @@
     "dev": "node server.js | pino-pretty",
     "watch": "yarn dev",
     "build": "NODE_ENV=production next build",
-    "start": "NODE_ENV=production node server.js",
+    "start": "MALLOC_ARENA_MAX=2 NODE_ENV=production node server.js",
     "scalingo": "echo 'skip devDependencies pruning (Yarn Berry)'",
     "lint": "next lint",
     "cover": "nyc mocha 'test/**/*.test.ts' --exit",
@@ -37,7 +37,8 @@
     "react-dom": "18.3.1",
     "react-router-dom": "6.27.0",
     "react-select": "^5.8.1",
-    "sanitize-html": "^2.13.0"
+    "sanitize-html": "^2.13.0",
+    "sharp": "0.33.5"
   },
   "devDependencies": {
     "@nestjs/testing": "^10.3.8",

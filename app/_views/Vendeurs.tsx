@@ -15,6 +15,7 @@ import {
   type Merchant
 } from '../../api/services/merchants.service'
 import { merchantContact } from '../_lib/merchant-contact'
+import { photoSrcSet } from '../_lib/photo'
 import { AC_URL } from '../_lib/site'
 
 const TITLE =
@@ -55,6 +56,8 @@ function SellerCard({ merchant }: { merchant: Merchant }) {
               .map((photo, i, all) => (
                 <img
                   key={photo}
+                  sizes='(min-width: 768px) 400px, 92vw'
+                  srcSet={photoSrcSet(photo)}
                   src={photo}
                   alt=''
                   loading='lazy'

@@ -2,6 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import type { OfflineReason } from '../../../api/services/car-posts.service'
+import { photoSrcSet } from '../../_lib/photo'
+
+/** Width of a card photo: one per row on phones, then two, then three. */
+const CARD_SIZES =
+  '(min-width: 1280px) 376px, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 92vw'
 
 /**
  * Car listing image that degrades gracefully: if the URL is missing or fails to
@@ -11,12 +16,16 @@ import type { OfflineReason } from '../../../api/services/car-posts.service'
  *
  * `priority`: the main photo of the page (first card, listing photo). It is
  * requested right away, before the others, instead of waiting for the layout.
+ *
+ * The photos of our bucket are shown in a light version of the right size
+ * (`sizes`: the width they take on screen), else in their original version.
  */
 export default function CarImage({
   src,
   alt,
   className,
   priority = false,
+  sizes = CARD_SIZES,
   onLoad,
   onError
 }: {
@@ -24,18 +33,30 @@ export default function CarImage({
   alt?: string
   className?: string
   priority?: boolean
+  sizes?: string
   onLoad?: () => void
   onError?: () => void
 }) {
   const [failed, setFailed] = useState(false)
+  const [lightFailed, setLightFailed] = useState(false)
+  const srcSet = lightFailed ? undefined : photoSrcSet(src)
   const imgRef = useRef<HTMLImageElement>(null)
 
   // A photo that failed before React took over the page fired its error event
   // with nobody listening.
   useEffect(() => {
     const img = imgRef.current
-    if (img?.complete && img.naturalWidth === 0) setFailed(true)
+    if (img?.complete && img.naturalWidth === 0) handleError()
   }, [])
+
+  // The light version first, then the original, then the placeholder.
+  function handleError() {
+    if (srcSet) setLightFailed(true)
+    else {
+      setFailed(true)
+      onError?.()
+    }
+  }
 
   if (!src || failed) {
     return (
@@ -71,15 +92,15 @@ export default function CarImage({
   return (
     <img
       ref={imgRef}
+      // Before `src`: some browsers would load the original as well.
+      sizes={srcSet && sizes}
+      srcSet={srcSet}
       src={src}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       onLoad={onLoad}
-      onError={() => {
-        setFailed(true)
-        onError?.()
-      }}
+      onError={handleError}
       className={className}
     />
   )
