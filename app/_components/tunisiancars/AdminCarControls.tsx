@@ -14,7 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { fuelLabel } from '../../types'
-import { useMerchantKey } from '../../_lib/useMerchantKey'
+import { fetchCarPostDetail, useMerchantKey } from '../../_lib/useMerchantKey'
 import ImagesEditor from './ImagesEditor'
 
 type Form = {
@@ -121,7 +121,7 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
     setEditing(true)
     // The list item lacks cylinder + description (and may lag on other specs):
     // fetch the full detail to pre-fill them accurately.
-    fetch(`/api/car-post?postId=${post.id}`)
+    fetchCarPostDetail(post.id)
       .then((r) => r.json())
       .then((data) => {
         setForm((f) => ({
@@ -139,7 +139,7 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
   const loadImages = async () => {
     setLoadingImages(true)
     try {
-      const res = await fetch(`/api/car-post?postId=${post.id}`)
+      const res = await fetchCarPostDetail(post.id)
       const data = await res.json()
       const urls: string[] =
         Array.isArray(data.images) && data.images.length
@@ -246,7 +246,12 @@ export default function AdminCarControls({ post }: { post: CarPostListItem }) {
 
   const remove = async (e: React.SyntheticEvent) => {
     stopNav(e)
-    if (!window.confirm('Supprimer définitivement cette annonce ?')) return
+    if (
+      !window.confirm(
+        'Supprimer cette annonce ?\n\nElle disparaît du site, mais reste dans « Annonces supprimées » (page du vendeur) et, grisée, dans les estimations.'
+      )
+    )
+      return
     try {
       const res = await fetch('/api/car-post', {
         method: 'DELETE',

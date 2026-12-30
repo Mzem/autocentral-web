@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import type { OfflineReason } from '../../../api/services/car-posts.service'
 
 /**
  * Car listing image that degrades gracefully: if the URL is missing or fails to
@@ -82,15 +83,29 @@ export function SoldBadge({ className }: { className?: string }) {
   )
 }
 
-/** Badge of an ad gone from its source (greyed card of the estimates). */
-export function RemovedBadge({ className }: { className?: string }) {
+/** Why an ad is not online, for the admin. */
+export const OFFLINE_LABELS: Record<OfflineReason, string> = {
+  deleted: 'Supprimée',
+  removed: 'Retirée par le vendeur',
+  hidden: 'Masquée'
+}
+
+/** Badge of an ad no longer online: greyed card of the estimates, or, with the
+ *  reason, of the deleted ads shown to the admin. */
+export function RemovedBadge({
+  className,
+  reason
+}: {
+  className?: string
+  reason?: OfflineReason
+}) {
   return (
     <span
       className={`inline-flex items-center rounded-md bg-black/60 px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-wide text-white shadow backdrop-blur-sm ${
         className ?? ''
       }`}
     >
-      Plus en ligne
+      {reason ? OFFLINE_LABELS[reason] : 'Plus en ligne'}
     </span>
   )
 }

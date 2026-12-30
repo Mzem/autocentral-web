@@ -13,7 +13,10 @@ const num = (v: unknown) =>
 
 export async function GET(req: NextRequest) {
   const postId = req.nextUrl.searchParams.get('postId')!
-  const post = await getCarPost(postId)
+  const post = await getCarPost(
+    postId,
+    req.headers.get('x-auth-key') ?? undefined
+  )
   if (!post) return Response.json({})
   return Response.json(post)
 }

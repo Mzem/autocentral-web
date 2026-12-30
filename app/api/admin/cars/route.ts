@@ -9,12 +9,15 @@ const MAX_PAGES = 10
 
 async function getAllPosts(
   authKey: string,
-  merchantId: string
+  merchantId: string,
+  onlyDeleted: boolean
 ): Promise<CarPostListItem[]> {
   const out: CarPostListItem[] = []
   for (let page = 1; page <= MAX_PAGES; page++) {
     const posts = await getCarPosts(
-      { page, includeHidden: true, authKey, merchantId },
+      onlyDeleted
+        ? { page, onlyDeleted, authKey, merchantId }
+        : { page, includeHidden: true, authKey, merchantId },
       0
     )
     // The API falls back to the key's own merchant for one it doesn't manage.
@@ -28,9 +31,10 @@ async function getAllPosts(
 // Admin-only: returns the merchant's listings INCLUDING hidden ones. The API
 // re-validates the key and scopes results to the merchants it manages.
 // Optional `merchantIds`: every listing of those merchants (seller pages)
-// instead of the key's own merchant.
+// instead of the key's own merchant. With `onlyDeleted`, their ads that are no
+// longer online instead.
 export async function POST(req: NextRequest) {
-  const { authKey, merchantIds } = await req.json()
+  const { authKey, merchantIds, onlyDeleted } = await req.json()
   if (!authKey) return Response.json([], { status: 200 })
   // No cache: the admin view must reflect edits (sold / hidden…) immediately,
   // not a 60s-stale list.
@@ -40,7 +44,9 @@ export async function POST(req: NextRequest) {
         merchantIds
           .filter((id): id is string => typeof id === 'string')
           .map((id) =>
-            getAllPosts(authKey, id).catch(() => [] as CarPostListItem[])
+            getAllPosts(authKey, id, onlyDeleted === true).catch(
+              () => [] as CarPostListItem[]
+            )
           )
       )
       return Response.json(lists.flat())

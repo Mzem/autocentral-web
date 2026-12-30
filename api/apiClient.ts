@@ -9,11 +9,14 @@ export const SELLERS_TAG = 'sellers'
 export async function apiGet<T>(
   path: string,
   cacheInSeconds: number = 600,
-  tags?: string[]
+  tags?: string[],
+  /** Key of a logged-in admin. Pass 0 as `cacheInSeconds` with it. */
+  authKey?: string
 ): Promise<{ content: T; headers: Headers }> {
   const headers = new Headers({
     'X-API-KEY': apiKey
   })
+  if (authKey) headers.set('X-AUTH-KEY', authKey)
   // 0 → always fresh (search/filter results), otherwise cache for N seconds.
   return fetchJson(`${apiURL}/${path}`, {
     headers,

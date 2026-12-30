@@ -12,8 +12,10 @@ import { Region } from './regions.service'
 import { CarModel } from './car-model.service'
 import { ApiError } from '../httpClient'
 import { Color, Fuel, InteriorType } from '../../app/types'
-import { withTcContact } from './tc-contact'
 import type { NewVersionSummary } from './new-cars.service'
+
+/** Deleted by an admin, gone from its source, or hidden by an admin. */
+export type OfflineReason = 'deleted' | 'removed' | 'hidden'
 
 export interface CarPostListItem {
   id: string
@@ -23,8 +25,7 @@ export interface CarPostListItem {
   region: Region
   merchant: MerchantListItem
   phone: string
-  /** Set at read time for featured sellers (tc-contact.ts), never by the API. */
-  whatsapp?: string
+  phones?: string[]
   title: string
   image: string
   price: number | undefined
@@ -45,8 +46,10 @@ export interface CarPostListItem {
   isOnBehalf: boolean | undefined
   /** Starred by the admin: on the home. */
   isStarred?: boolean
-  /** Ad gone from its source: shown greyed in the estimates, can't be opened. */
+  /** Ad no longer online: shown greyed in the estimates, can't be opened. */
   isRemoved?: boolean
+  /** Same, in the list of the deleted ads (admin): can be opened. */
+  offline?: OfflineReason
 }
 
 export interface CarPost {
@@ -101,6 +104,8 @@ export interface CarPost {
   similar: CarPostListItem[] | undefined
   /** The new car it was ("Voir le modèle neuf"), when matched. */
   newVersion?: NewVersionSummary
+  /** Not online: only an admin gets such an ad. */
+  offline?: OfflineReason
 }
 
 export interface GetCarPostsFilters {
@@ -133,9 +138,11 @@ export interface GetCarPostsFilters {
   q?: string
   /** Lift the 4-month freshness window applied to relevance (text) searches. */
   broaden?: boolean
-  /** Estimate comparables: also return the ads gone from their source. */
+  /** Estimate comparables: also return the ads no longer online. */
   includeRemoved?: boolean
   includeHidden?: boolean
+  /** Admin: only the ads no longer online (deleted, or gone from the source). */
+  onlyDeleted?: boolean
   authKey?: string
 }
 
@@ -184,7 +191,7 @@ export function generateCarPostsQueryParams(
   if (filters.broaden) qp += '&broaden=true'
   if (filters.includeRemoved) qp += '&includeRemoved=true'
   if (filters.includeHidden) qp += '&includeHidden=true'
-  if (filters.authKey) qp += `&authKey=${encodeURIComponent(filters.authKey)}`
+  if (filters.onlyDeleted) qp += '&onlyDeleted=true'
 
   return qp
 }
@@ -194,11 +201,15 @@ export async function getCarPosts(
   cacheInSeconds = 60
 ): Promise<CarPostListItem[]> {
   try {
-    const url = 'car-posts/' + generateCarPostsQueryParams(filters)
-    const { content } = await apiGet<CarPostListItem[]>(url, cacheInSeconds, [
-      SELLERS_TAG
-    ])
-    return content.map(withTcContact)
+    // The key goes in a header: urls end up in the logs.
+    const { authKey, ...criteria } = filters
+    const { content } = await apiGet<CarPostListItem[]>(
+      'car-posts/' + generateCarPostsQueryParams(criteria),
+      cacheInSeconds,
+      [SELLERS_TAG],
+      authKey
+    )
+    return content
   } catch (e) {
     console.error('GET car posts error')
     throw e
@@ -253,7 +264,7 @@ export async function getFeaturedCarPosts(
     const { content } = await apiGet<CarPostListItem[]>(url, cacheInSeconds, [
       SELLERS_TAG
     ])
-    return content.map(withTcContact)
+    return content
   } catch (e) {
     console.error('GET featured car posts error')
     throw e
@@ -268,7 +279,7 @@ export async function getSimilarCarPosts(
       `car-posts/${id}/similar`,
       300
     )
-    return content.map(withTcContact)
+    return content
   } catch (e) {
     // A missing "similar cars" block must never break the listing page.
     console.error('GET similar car posts error')
@@ -276,14 +287,19 @@ export async function getSimilarCarPosts(
   }
 }
 
-export async function getCarPost(id: string): Promise<CarPost | undefined> {
+/** With an admin's key, also opens the ads that are not online (`offline`). */
+export async function getCarPost(
+  id: string,
+  authKey?: string
+): Promise<CarPost | undefined> {
   try {
-    const { content } = await apiGet<CarPost>(`car-posts/${id}`)
-    if (!content) return content
-    const post = withTcContact(content)
-    return post.similar
-      ? { ...post, similar: post.similar.map(withTcContact) }
-      : post
+    const { content } = await apiGet<CarPost>(
+      `car-posts/${id}`,
+      authKey ? 0 : 600,
+      [SELLERS_TAG],
+      authKey
+    )
+    return content
   } catch (e) {
     if (e instanceof ApiError) return undefined
     console.error('GET car post error')

@@ -14,7 +14,8 @@ import {
   faPhone,
   faShareNodes,
   faShop,
-  faChevronRight
+  faChevronRight,
+  faEyeSlash
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -27,8 +28,10 @@ import { fuelLabel } from '../../types'
 import { Linkify } from '../../Linkify'
 import { AC_URL, TC_MERCHANT_ID, isFeaturedMerchant } from '../../_lib/site'
 import { track } from '../../_lib/track'
+import { fetchCarPostDetail } from '../../_lib/useMerchantKey'
 import DetailGallery from './DetailGallery'
 import CarPostCard from '../car-posts/CarPostCard'
+import { OFFLINE_LABELS } from '../car-posts/CarImage'
 
 // A usable phone/whatsapp number: not blank, not a malformed "+216undefined"
 // style value, and with at least a handful of real digits.
@@ -83,8 +86,7 @@ function Content({ post }: { post: CarPost }) {
   const sellerName = isTunisianCars
     ? 'Tunisian Cars'
     : post.merchant?.name || 'le vendeur'
-  // A featured seller's WhatsApp is the one number flagged as such on the post
-  // (Tunisian Cars has a single number, reachable both ways).
+  // The WhatsApp number is the one flagged as such on the post (a mobile).
   const whatsappDigits = String(post.whatsapp ?? '').replace(/\D/g, '')
   // The listing's own URL (for the WhatsApp text).
   const postUrl = `${AC_URL}/annonces/${post.id}`
@@ -325,7 +327,7 @@ function Content({ post }: { post: CarPost }) {
           <div className='flex flex-col gap-2.5'>
             {phones.map((phone) => {
               const digits = phone.toString().replace(/\D/g, '')
-              const onWhatsapp = isTunisianCars || digits === whatsappDigits
+              const onWhatsapp = digits === whatsappDigits
               return (
                 <div key={phone} className='flex flex-wrap items-center gap-2'>
                   <a
@@ -462,6 +464,12 @@ function Content({ post }: { post: CarPost }) {
 
   return (
     <article>
+      {post.offline && (
+        <p className='flex min-h-[3.75rem] items-center gap-2 bg-danger py-2.5 pl-4 pr-16 text-sm font-bold text-white'>
+          <FontAwesomeIcon icon={faEyeSlash} className='h-4 w-4 shrink-0' />
+          Annonce {OFFLINE_LABELS[post.offline].toLowerCase()} (vue admin)
+        </p>
+      )}
       {bands.map((band) => (
         <section
           key={band.key}
@@ -498,7 +506,7 @@ export default function CarPostDetail({
   useEffect(() => {
     if (postProp || !postId) return
     let active = true
-    fetch(`/api/car-post?postId=${postId}`)
+    fetchCarPostDetail(postId)
       .then((res) => res.json())
       .then((p) => {
         if (active) setState(p && p.id ? (p as CarPost) : 'notfound')

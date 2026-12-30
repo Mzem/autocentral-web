@@ -1,7 +1,6 @@
 import { apiGet, apiPatch, SELLERS_TAG } from 'api/apiClient'
 import { ApiError } from '../httpClient'
 import type { CarPostListItem } from './car-posts.service'
-import { withTcContact, withTcMerchantContact } from './tc-contact'
 
 export interface MerchantListItem {
   id: string
@@ -58,7 +57,7 @@ export async function getConnectedMerchants(
       cacheInSeconds,
       [SELLERS_TAG]
     )
-    return content.map(withTcMerchantContact)
+    return content
   } catch (e) {
     console.error('GET connected merchants error')
     throw e
@@ -75,10 +74,7 @@ export async function getStarredMerchants(
       cacheInSeconds,
       [SELLERS_TAG]
     )
-    return content.map(({ merchant, posts }) => ({
-      merchant: withTcMerchantContact(merchant),
-      posts: posts.map(withTcContact)
-    }))
+    return content
   } catch (e) {
     console.error('GET starred merchants error')
     throw e
@@ -98,7 +94,7 @@ export async function getMerchant(id: string): Promise<Merchant | undefined> {
     const { content } = await apiGet<Merchant>(`merchants/${id}`, 600, [
       SELLERS_TAG
     ])
-    return content ? withTcMerchantContact(content) : content
+    return content
   } catch (e) {
     if (e instanceof ApiError) return undefined
     console.error('GET merchant error')

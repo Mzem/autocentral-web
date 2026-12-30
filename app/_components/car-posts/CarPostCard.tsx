@@ -17,6 +17,7 @@ import {
 import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import { fuelLabel } from '../../types'
+import { whatsappNumber } from '../../_lib/merchant-contact'
 import { AC_URL, isFeaturedMerchant } from '../../_lib/site'
 import AdminCarControls from '../tunisiancars/AdminCarControls'
 import CallButton from '../tunisiancars/CallButton'
@@ -34,8 +35,9 @@ import EstimateButton from './EstimateButton'
  * contact: an "Appeler" pill on the photo and the region - as the Tunisian Cars
  * showroom cards do. Every other listing shows neither.
  *
- * A removed ad (gone from its source, only returned for the estimates) is greyed
- * and is not a link: it is a price reference, its detail can't be opened.
+ * A removed ad (no longer online, only returned for the estimates) is greyed and
+ * is not a link: it is a price reference, its detail can't be opened. In the
+ * admin's list of deleted ads (`offline`), it is greyed but opens.
  *
  * Renders a grid <li>; the parent owns the <ul className='grid …'>.
  * `replaceNav` makes the link use router.replace (inside the detail modal, so ×
@@ -56,7 +58,7 @@ export default function CarPostCard({
       </span>
     ) : null
 
-  const removed = !!post.isRemoved
+  const removed = !!post.isRemoved || !!post.offline
   // Partner sellers = featured ones + those who connected their Page.
   const partner =
     !removed &&
@@ -64,9 +66,11 @@ export default function CarPostCard({
   const region = partner ? post.region?.name : undefined
   const title =
     post.title || `${post.make ?? ''} ${post.model ?? ''}`.trim() || 'Annonce'
-  // Featured sellers' listings carry the WhatsApp number set at read time
-  // (tc-contact.ts). On-behalf listings have none: only the owner's "Appeler".
-  const whatsapp = partner && post.whatsapp ? String(post.whatsapp) : undefined
+  // On-behalf listings have no WhatsApp button: only the owner's "Appeler".
+  const whatsapp =
+    partner && !post.isOnBehalf
+      ? whatsappNumber(post.phones ?? [post.phone])
+      : undefined
 
   // No price: "Prix N.C." (or "Prix sur demande" for Tunisian Cars). Every
   // "Prix N.C." listing still on sale gets the "Estimer" button.
@@ -97,7 +101,10 @@ export default function CarPostCard({
           className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
         />
         {removed ? (
-          <RemovedBadge className='absolute left-2.5 top-2.5' />
+          <RemovedBadge
+            className='absolute left-2.5 top-2.5'
+            reason={post.offline}
+          />
         ) : (
           post.isExpired && <SoldBadge className='absolute left-2.5 top-2.5' />
         )}
@@ -193,7 +200,7 @@ export default function CarPostCard({
 
   return (
     <li className='w-full list-none'>
-      {removed ? (
+      {post.isRemoved ? (
         <div
           aria-disabled='true'
           title="Cette annonce n'est plus en ligne"
@@ -206,7 +213,9 @@ export default function CarPostCard({
           href={`/annonces/${post.id}`}
           scroll={false}
           replace={replaceNav}
-          className='group block overflow-hidden shadow-card-light transition-shadow hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500'
+          className={`group block overflow-hidden shadow-card-light transition hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+            post.offline ? 'opacity-60 grayscale hover:opacity-100' : ''
+          }`}
         >
           {card}
         </Link>

@@ -15,6 +15,14 @@ export function getMerchantKey(): string | null {
   return window.localStorage.getItem(STORAGE_KEY)
 }
 
+/** Listing detail; for a logged-in admin, also those that are not online. */
+export function fetchCarPostDetail(postId: string): Promise<Response> {
+  const key = getMerchantKey()
+  return fetch(`/api/car-post?postId=${encodeURIComponent(postId)}`, {
+    headers: key ? { 'x-auth-key': key } : undefined
+  })
+}
+
 export function setMerchantKey(key: string | null) {
   if (typeof window === 'undefined') return
   if (key) window.localStorage.setItem(STORAGE_KEY, key)

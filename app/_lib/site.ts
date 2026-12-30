@@ -36,22 +36,11 @@ export const isFeaturedMerchant = (merchantId?: string | null): boolean =>
 
 export type ContactNumber = { display: string; intl: string; e164: string }
 
-/** Sales line answering the featured sellers' listings (calls + WhatsApp). */
-export const LISTINGS_PHONE: ContactNumber = {
+/** WhatsApp line for the sellers who want to join (`/connecter-ma-page`). */
+export const PARTNERS_PHONE: ContactNumber = {
   display: '24 660 559',
   intl: '21624660559',
   e164: '+21624660559'
-}
-
-/**
- * Number shown on a featured seller's listings instead of the one stored for
- * the post ("Appeler" + WhatsApp, on the cards and in the detail). Only the
- * LISTINGS: the Tunisian Cars site itself (header, footer, seller page) keeps
- * TC_PHONE.
- */
-export const FEATURED_CONTACTS: Readonly<Record<string, ContactNumber>> = {
-  'best-auto': LISTINGS_PHONE,
-  'tunisian-cars': LISTINGS_PHONE
 }
 
 /** The one public Tunisian Cars number (calls + WhatsApp). */

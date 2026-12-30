@@ -8,7 +8,7 @@ import {
   faTriangleExclamation
 } from '@fortawesome/free-solid-svg-icons'
 import FacebookLoginAccess from '../../_components/autocentral/FacebookLoginAccess'
-import { LISTINGS_PHONE } from '../../_lib/site'
+import { PARTNERS_PHONE } from '../../_lib/site'
 import { acPageMetadata } from '../../_lib/site-metadata'
 
 export const metadata: Metadata = acPageMetadata({
@@ -19,7 +19,7 @@ export const metadata: Metadata = acPageMetadata({
 })
 
 const WHATSAPP_URL = `https://wa.me/${
-  LISTINGS_PHONE.intl
+  PARTNERS_PHONE.intl
 }?text=${encodeURIComponent(
   'Bonjour, je veux connecter ma Page Facebook à Autocentral'
 )}`
