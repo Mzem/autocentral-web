@@ -5,9 +5,12 @@ import {
   CarPost,
   getCarPost as fetchCarPost
 } from '../../api/services/car-posts.service'
+import { getOccasionLinks } from '../../api/services/occasion.service'
+import OccasionLinks from '../_components/autocentral/OccasionLinks'
 import CarPostDetail from '../_components/tunisiancars/CarPostDetail'
 import { carJsonLd } from '../_lib/car-json-ld'
-import { AC_URL } from '../_lib/site'
+import { occasionLabel } from '../_lib/occasion'
+import { AC_URL, isFeaturedMerchant } from '../_lib/site'
 import { dotNumber } from '../helpers'
 import { fuelLabel } from '../types'
 
@@ -93,6 +96,15 @@ export default async function AnnonceDetail({ id }: { id: string }) {
   // "introuvable" page as a duplicate with its own canonical).
   if (!post) notFound()
 
+  // The region is only shown for the partner sellers (see CarPostDetail).
+  const isPartner =
+    isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected
+  const links = await getOccasionLinks({
+    make: post.make,
+    model: post.model,
+    regionId: isPartner ? post.region?.id : undefined
+  })
+
   return (
     <div className='mt-14 min-h-screen bg-white text-ink-950 lg:mt-16'>
       <script
@@ -102,6 +114,9 @@ export default async function AnnonceDetail({ id }: { id: string }) {
         }}
       />
       <CarPostDetail post={post} />
+      <div className='mx-auto w-full max-w-2xl px-4 pb-10'>
+        <OccasionLinks title='Voir aussi' links={links} label={occasionLabel} />
+      </div>
     </div>
   )
 }

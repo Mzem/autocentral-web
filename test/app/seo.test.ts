@@ -1,5 +1,7 @@
 import type { CarPost } from '../../api/services/car-posts.service'
+import type { OccasionPage } from '../../api/services/occasion.service'
 import { carJsonLd } from '../../app/_lib/car-json-ld'
+import { occasionBreadcrumb, occasionTexts } from '../../app/_lib/occasion'
 import { buildSitemap } from '../../app/_lib/sitemap'
 import { expect } from '../test-utils'
 
@@ -10,7 +12,8 @@ describe('buildSitemap', () => {
     newModels: [
       { makeId: 'kia', slug: 'picanto' },
       { makeId: 'kia', slug: 'rio' }
-    ]
+    ],
+    occasionPages: [{ path: 'kia/rio/tunis', date: '2026-12-29' }]
   })
 
   it('lists the fixed pages, new cars, sellers and ads', () => {
@@ -19,6 +22,12 @@ describe('buildSitemap', () => {
     expect(xml).to.contain('<loc>https://autocentral.tn/kamel-auto</loc>')
     expect(xml).to.contain(
       '<loc>https://autocentral.tn/annonces/TAYARA-1%262</loc><lastmod>2026-12-30</lastmod>'
+    )
+  })
+
+  it('lists the used cars pages', () => {
+    expect(xml).to.contain(
+      '<loc>https://autocentral.tn/occasion/kia/rio/tunis</loc><lastmod>2026-12-29</lastmod>'
     )
   })
 
@@ -54,5 +63,57 @@ describe('carJsonLd', () => {
 
   it('cannot be closed by the text of an ad', () => {
     expect(carJsonLd(post, '</script><b>', 'd')).not.to.contain('</script>')
+  })
+})
+
+describe('occasionTexts', () => {
+  const page = (fields: Partial<OccasionPage>): OccasionPage => ({
+    path: 'kia/rio',
+    isIndexable: true,
+    count: 412,
+    pageCount: 21,
+    pricedCount: 300,
+    years: [],
+    makes: [],
+    models: [],
+    regions: [],
+    posts: [],
+    ...fields
+  })
+  const make = { id: 'kia', name: 'Kia' }
+  const model = { id: 'rio', name: 'Rio' }
+  const kef = { id: 'le-kef', name: 'Le Kef' }
+
+  it('names the cars and the region', () => {
+    const national = occasionTexts(page({ make, model }))
+    expect(national.h1).to.equal("Kia Rio d'occasion en Tunisie")
+    expect(national.title).to.equal(
+      'Kia Rio occasion Tunisie : prix et annonces | Autocentral'
+    )
+    const region = occasionTexts(page({ region: kef, path: 'le-kef' }), 2)
+    expect(region.h1).to.equal("Voitures d'occasion au Kef - page 2")
+    expect(region.title).to.equal(
+      "Voiture d'occasion au Kef : prix et annonces - page 2 | Autocentral"
+    )
+  })
+
+  it('gives the prices only when they are known', () => {
+    expect(occasionTexts(page({ make })).summary).not.to.contain('Prix')
+    expect(
+      occasionTexts(
+        page({ make, medianPrice: 42049, lowPrice: 35000, highPrice: 50000 })
+      ).summary
+    ).to.contain('Prix médian : 42\u00a0000\u00a0DT, la moitié')
+  })
+
+  it('leads from the widest page to this one', () => {
+    expect(
+      occasionBreadcrumb({ make, model, region: kef, path: 'kia/rio/le-kef' })
+    ).to.deep.equal([
+      { name: 'Occasion', path: '' },
+      { name: 'Kia', path: 'kia' },
+      { name: 'Rio', path: 'kia/rio' },
+      { name: 'Le Kef', path: 'kia/rio/le-kef' }
+    ])
   })
 })

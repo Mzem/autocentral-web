@@ -1,9 +1,11 @@
 import type { SitemapData } from '../../api/services/sitemap.service'
+import { occasionHref } from './occasion'
 import { AC_URL, NOINDEX_MERCHANT_IDS } from './site'
 
 const STATIC_PATHS = [
   '',
   '/annonces',
+  '/occasion',
   '/neuf',
   '/estimation',
   '/vendeurs',
@@ -20,8 +22,9 @@ const escapeXml = (s: string): string =>
     .replace(/'/g, '&apos;')
 
 /**
- * sitemap.xml of autocentral.tn: the fixed pages, then the new cars, the
- * professional sellers and the recent ads. `lastmod` only where a real date is
+ * sitemap.xml of autocentral.tn: the fixed pages, then the used cars by
+ * make, model and region, the new cars, the professional sellers and the recent
+ * ads. `lastmod` only where a real date is
  * known: Google ignores it on a site where it is made up.
  */
 export function buildSitemap(data: SitemapData): string {
@@ -29,6 +32,10 @@ export function buildSitemap(data: SitemapData): string {
   const makeIds = Array.from(new Set(data.newModels.map((m) => m.makeId)))
   const urls: { path: string; date?: string }[] = [
     ...STATIC_PATHS.map((path) => ({ path })),
+    ...data.occasionPages.map((p) => ({
+      path: occasionHref(p.path),
+      date: p.date
+    })),
     ...makeIds.map((id) => ({ path: `/neuf/${e(id)}` })),
     ...data.newModels.map((m) => ({
       path: `/neuf/${e(m.makeId)}/${e(m.slug)}`
