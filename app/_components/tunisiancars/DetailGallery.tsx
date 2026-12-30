@@ -26,11 +26,14 @@ export default function DetailGallery({
   images,
   source,
   sourceUrl,
+  hasContact = false,
   onSourceClick
 }: {
   images: string[]
   source?: string
   sourceUrl?: string
+  /** The seller's contact is on this page: the link is only for the details. */
+  hasContact?: boolean
   onSourceClick?: () => void
 }) {
   const list = images && images.length > 0 ? images : []
@@ -158,10 +161,13 @@ export default function DetailGallery({
           target='_blank'
           rel='noopener noreferrer'
           title={`Annonce d'origine${source ? ` (${source})` : ''}`}
-          // Highlighted call to action: a bright red (Autocentral) / blue
-          // (Tunisian Cars) gradient with a glow - the seller's contact is
-          // on the original listing.
-          className='inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-400 to-brand-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-500/40 ring-2 ring-brand-400/30 transition hover:brightness-110 ac:from-[#ff3b30] ac:to-[#d0141a] ac:shadow-[#ff3b30]/40 ac:ring-[#ff3b30]/30'
+          // Highlighted call to action: Facebook's blue for a Facebook ad, else
+          // a bright red (Autocentral) / blue (Tunisian Cars) gradient.
+          className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold text-white transition ${
+            isFB
+              ? 'bg-[#1877F2] hover:bg-[#0f66d0]'
+              : 'bg-gradient-to-r from-brand-400 to-brand-500 shadow-lg shadow-brand-500/40 ring-2 ring-brand-400/30 hover:brightness-110 ac:from-[#ff3b30] ac:to-[#d0141a] ac:shadow-[#ff3b30]/40 ac:ring-[#ff3b30]/30'
+          }`}
         >
           <FontAwesomeIcon
             icon={
@@ -169,7 +175,9 @@ export default function DetailGallery({
             }
             className='h-4 w-4'
           />
-          Contacter / Voir plus de détails
+          {hasContact
+            ? 'Voir plus de détails'
+            : 'Contacter / Voir plus de détails'}
         </a>
       )}
 

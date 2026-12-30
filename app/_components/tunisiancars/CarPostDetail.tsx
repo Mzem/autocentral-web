@@ -178,8 +178,50 @@ function Content({ post }: { post: CarPost }) {
     </div>
   )
 
+  const contact = showContact && (
+    <div className='mt-3 flex flex-col gap-3 rounded-lg bg-ink-50 p-4 ring-1 ring-ink-100'>
+      <p className='inline-flex items-center gap-2 text-sm font-bold'>
+        <FontAwesomeIcon icon={faShop} className='h-4 w-4 text-brand-500' />
+        Vendu par {sellerName}
+      </p>
+      <div className='flex flex-col gap-2.5'>
+        {phones.map((phone) => {
+          const digits = phone.toString().replace(/\D/g, '')
+          const onWhatsapp = digits === whatsappDigits
+          return (
+            <div key={phone} className='flex flex-wrap items-center gap-2'>
+              <a
+                href={`tel:${phone}`}
+                onClick={() => track('call', { postId: post.id })}
+                className='inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 ac:bg-brand-600 ac:hover:bg-brand-500'
+              >
+                <FontAwesomeIcon icon={faPhone} className='h-3.5 w-3.5' />
+                {dotNumber(phone.toString().replace('+216', ''))}
+              </a>
+              {onWhatsapp && (
+                <a
+                  href={`https://wa.me/${digits}?text=${encodeURIComponent(
+                    `Bonjour, votre annonce ${title} m'intéresse - ${postUrl}`
+                  )}`}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label='WhatsApp'
+                  onClick={() => track('whatsapp', { postId: post.id })}
+                  className='inline-flex items-center gap-1.5 rounded-lg bg-whatsapp px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
+                >
+                  <FontAwesomeIcon icon={faWhatsapp} className='h-4 w-4' />
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+
   // Sections. Each carries a fixed background so specs & description are always
-  // white-on-black (legible), while details / contact / similar stay white.
+  // white-on-black (legible), while details / similar stay white.
   const bands: { key: string; dark: boolean; node: ReactNode }[] = [
     {
       key: 'main',
@@ -190,8 +232,10 @@ function Content({ post }: { post: CarPost }) {
             images={post.images}
             source={post.source}
             sourceUrl={post.urlSource}
+            hasContact={showContact}
             onSourceClick={() => track('source', { postId: post.id })}
           />
+          {contact}
           <div className='mt-5'>
             {post.isExpired && (
               <span className='mb-3 inline-flex w-fit items-center rounded-md bg-red/70 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white'>
@@ -310,54 +354,6 @@ function Content({ post }: { post: CarPost }) {
             </div>
           )}
         </>
-      )
-    })
-  }
-
-  if (showContact) {
-    bands.push({
-      key: 'contact',
-      dark: false,
-      node: (
-        <div className='flex flex-col gap-4'>
-          <p className='inline-flex items-center gap-2 text-sm font-bold'>
-            <FontAwesomeIcon icon={faShop} className='h-4 w-4 text-brand-500' />
-            Vendu par {sellerName}
-          </p>
-          <div className='flex flex-col gap-2.5'>
-            {phones.map((phone) => {
-              const digits = phone.toString().replace(/\D/g, '')
-              const onWhatsapp = digits === whatsappDigits
-              return (
-                <div key={phone} className='flex flex-wrap items-center gap-2'>
-                  <a
-                    href={`tel:${phone}`}
-                    onClick={() => track('call', { postId: post.id })}
-                    className='inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 ac:bg-brand-600 ac:hover:bg-brand-500'
-                  >
-                    <FontAwesomeIcon icon={faPhone} className='h-3.5 w-3.5' />
-                    {dotNumber(phone.toString().replace('+216', ''))}
-                  </a>
-                  {onWhatsapp && (
-                    <a
-                      href={`https://wa.me/${digits}?text=${encodeURIComponent(
-                        `Bonjour, votre annonce ${title} m'intéresse - ${postUrl}`
-                      )}`}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-label='WhatsApp'
-                      onClick={() => track('whatsapp', { postId: post.id })}
-                      className='inline-flex items-center gap-1.5 rounded-lg bg-whatsapp px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90'
-                    >
-                      <FontAwesomeIcon icon={faWhatsapp} className='h-4 w-4' />
-                      WhatsApp
-                    </a>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
       )
     })
   }
