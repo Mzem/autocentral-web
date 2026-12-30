@@ -1,11 +1,18 @@
 import {
   CarPostListItem,
+  generateCarPostsQueryParams,
   getCarPosts
 } from '../../api/services/car-posts.service'
 import CarPostsFeed from '../_components/car-posts/CarPosts'
 import { fromQueryParamsToGetCarPostsFilters } from '../helpers'
 
 export type SearchParams = { [key: string]: string | string[] | undefined }
+
+/** Query string of the feed without any criterion. */
+const DEFAULT_FEED = generateCarPostsQueryParams({ page: 1 })
+
+/** Last default feed received, shown when the API fails (kept in memory). */
+let lastDefaultFeed: CarPostListItem[] = []
 
 /**
  * The listings search engine (`/annonces`), shared by both sites: the route
@@ -19,7 +26,10 @@ export default async function AnnoncesSearch({
 }) {
   const filters = fromQueryParamsToGetCarPostsFilters(searchParams)
 
+  const isDefaultFeed = generateCarPostsQueryParams(filters) === DEFAULT_FEED
+
   let initialPosts: CarPostListItem[] = []
+  let loadFailed = false
   try {
     initialPosts = await getCarPosts(filters, 0)
     // Nothing in the last 4 months for this text search: widen to every
@@ -28,8 +38,11 @@ export default async function AnnoncesSearch({
       filters.broaden = true
       initialPosts = await getCarPosts(filters, 0)
     }
+    if (isDefaultFeed && initialPosts.length > 0) lastDefaultFeed = initialPosts
   } catch {
-    initialPosts = []
+    // API down or too slow: never pretend that there is no listing.
+    initialPosts = isDefaultFeed ? lastDefaultFeed : []
+    loadFailed = initialPosts.length === 0
   }
 
   return (
@@ -37,7 +50,11 @@ export default async function AnnoncesSearch({
       {/* Black strip under the fixed (translucent) header; the white search
           band (full width) follows directly. */}
       <div className='h-14 bg-black lg:h-16' />
-      <CarPostsFeed initialPosts={initialPosts} initialFilters={filters} />
+      <CarPostsFeed
+        initialPosts={initialPosts}
+        initialFilters={filters}
+        loadFailed={loadFailed}
+      />
     </div>
   )
 }

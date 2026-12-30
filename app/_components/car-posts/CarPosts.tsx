@@ -140,13 +140,16 @@ export default function CarPostsFeed({
   initialPosts,
   featuredPosts,
   initialFilters,
-  isComplete = false
+  isComplete = false,
+  loadFailed = false
 }: {
   initialPosts: CarPostListItem[]
   featuredPosts?: CarPostListItem[]
   initialFilters?: GetCarPostsFilters
   /** `initialPosts` is the whole list: no further page to load. */
   isComplete?: boolean
+  /** The server could not load `initialPosts`: offer to retry. */
+  loadFailed?: boolean
 }) {
   const pathname = usePathname()
   const pathnameSplit = pathname.split('/')
@@ -176,6 +179,10 @@ export default function CarPostsFeed({
   const [, setSelectedPostId] = useState<string | null>(null)
 
   const [page, setPage] = useState(initialFilters?.page || 1)
+  // Page that could not be loaded (API down or too slow), until it is retried.
+  const [failedPage, setFailedPage] = useState<number | null>(
+    loadFailed ? initialFilters?.page || 1 : null
+  )
 
   const [fuel, setFuel] = useState(initialFilters?.fuel || [])
   const [maxPrice, setMaxPrice] = useState(initialFilters?.maxPrice)
@@ -250,12 +257,16 @@ export default function CarPostsFeed({
   function fetchPosts(page: number, broadenArg: boolean = broaden) {
     setPage(page)
     setLoadingPosts(true)
+    setFailedPage(null)
     if (page === 1) setRefreshing(true)
     const filters = { ...stateToFilters(page), broaden: broadenArg }
     const relevance = !!filters.q && filters.q.trim().length > 0
     const url = '/api/car-posts/' + generateCarPostsQueryParams(filters)
     fetch(url, { cache: 'no-store' })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
       .then((newPosts) => {
         // Nothing in the last 4 months for this search (e.g. "gts"): look in
         // every listing right away instead of showing an empty page.
@@ -272,6 +283,9 @@ export default function CarPostsFeed({
         setRefreshing(false)
       })
       .catch(() => {
+        // The cards on screen do not match a new search that failed.
+        if (page === 1) setPosts([])
+        setFailedPage(page)
         setLoadingPosts(false)
         setRefreshing(false)
       })
@@ -324,7 +338,7 @@ export default function CarPostsFeed({
   }, [])
 
   useEffect(() => {
-    if (!hasMore || loadingPosts) return
+    if (!hasMore || loadingPosts || failedPage) return
     const el = loadMoreRef.current
     if (!el) return
     const observer = new IntersectionObserver(
@@ -335,7 +349,7 @@ export default function CarPostsFeed({
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [hasMore, loadingPosts, page, posts])
+  }, [hasMore, loadingPosts, failedPage, page, posts])
 
   return (
     <>
@@ -661,14 +675,28 @@ export default function CarPostsFeed({
             Chargement des annonces...
           </button>
         )}
-        {!hasMore && !loadingPosts && (
+        {failedPage && !loadingPosts && (
+          <div role='alert' className='mt-12 text-center'>
+            <p className='text-lg lg:text-xl'>
+              Les annonces n&apos;ont pas pu être chargées.
+            </p>
+            <button
+              type='button'
+              onClick={() => fetchPosts(failedPage)}
+              className='mt-4 rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-500'
+            >
+              Réessayer
+            </button>
+          </div>
+        )}
+        {!hasMore && !loadingPosts && !failedPage && (
           <p className='mt-12 text-center text-lg lg:text-xl'>
             {posts.length > 0 ? 'Fin des résultats.' : 'Aucun résultat.'}
           </p>
         )}
 
         <div ref={loadMoreRef} className='h-1 w-full' />
-        {hasMore && !loadingPosts && (
+        {hasMore && !loadingPosts && !failedPage && (
           <button
             className='mt-10 w-full rounded-xl bg-ink-500 p-1 text-center text-lg font-medium text-white shadow-lg lg:text-xl'
             onClick={() => fetchPosts(page + 1)}
