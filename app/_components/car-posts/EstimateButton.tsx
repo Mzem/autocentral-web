@@ -13,7 +13,8 @@ type PostLike = Parameters<typeof estimateParamsFromPost>[0]
  * pre-filled with the listing, which shows the result straight away.
  *
  * `card`: on a listing card, which is itself a link - so a <button> that
- * navigates without triggering the card. `detail`: a plain link.
+ * navigates without triggering the card. `detail`: a plain link, that neither
+ * crawlers nor the prefetch follow (each ad has its own estimate address).
  */
 export default function EstimateButton({
   post,
@@ -29,6 +30,8 @@ export default function EstimateButton({
     return (
       <Link
         href={href}
+        rel='nofollow'
+        prefetch={false}
         className='inline-flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-200'
       >
         <FontAwesomeIcon icon={faCalculator} className='h-3 w-3' />

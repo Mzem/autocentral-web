@@ -1,3 +1,15 @@
+# Link previews (a shared estimate shows the car and its price range).
+user-agent: facebookexternalhit
+user-agent: Facebot
+user-agent: WhatsApp
+user-agent: Twitterbot
+user-agent: TelegramBot
+user-agent: LinkedInBot
+allow: /
+
+# One pre-filled estimate per ad: thousands of addresses for a single page.
 user-agent: *
 allow: /
+disallow: /estimation?
+
 sitemap: https://autocentral.tn/sitemap.xml
