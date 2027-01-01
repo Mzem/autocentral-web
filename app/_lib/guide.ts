@@ -107,3 +107,37 @@ export function guideTexts(guide: GuideModelDetail): {
     }.`
   }
 }
+
+const liters = (value: number): string => `${String(value).replace('.', ',')} L`
+
+/** Figures shown on the card of an engine. */
+export function engineFacts(
+  engine: GuideCommonEngine
+): { label: string; value: string; note: string }[] {
+  const { cv, tax, liters: per100, cost } = engine
+  return [
+    ...(cv ? [{ label: 'Puissance', value: `${cv} CV`, note: 'fiscaux' }] : []),
+    ...(tax
+      ? [{ label: 'Vignette', value: priceRange([tax])!, note: 'par an' }]
+      : []),
+    ...(per100
+      ? [
+          {
+            label: 'Carburant',
+            value: [liters(per100), cost && `${cost} DT`]
+              .filter(Boolean)
+              .join(' = '),
+            note: 'pour 100 km, environ'
+          }
+        ]
+      : [])
+  ]
+}
+
+/** Dinars for 100 km: what is sold new, or the engines of the ads. */
+export function cheapestFuel(guide: GuideModelDetail): number | undefined {
+  const costs = (
+    guide.consumptions.length > 0 ? guide.consumptions : guide.commonEngines
+  ).flatMap(({ cost }) => cost ?? [])
+  return costs.length > 0 ? Math.min(...costs) : undefined
+}

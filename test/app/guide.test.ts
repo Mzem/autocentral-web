@@ -1,5 +1,7 @@
 import type { GuideModelDetail } from '../../api/services/car-guides.service'
 import {
+  cheapestFuel,
+  engineFacts,
   guideAdvice,
   guideTexts,
   isRecentModel,
@@ -51,6 +53,38 @@ describe('buying guide of a model', () => {
     expect(priceRange([])).to.equal(undefined)
     expect(priceRange([32.5])).to.equal('32,5\u00a0DT')
     expect(priceRange([1400, 180])).to.equal('180 à 1400\u00a0DT')
+  })
+
+  it('gives the figures of an engine, and only the known ones', () => {
+    const engine = {
+      fuel: 'Essence',
+      cylinder: '1.6',
+      nbPosts: 14,
+      sheetIds: []
+    }
+    expect(
+      engineFacts({ ...engine, cv: 7, tax: 130, liters: 5.8, cost: 15 })
+    ).to.deep.equal([
+      { label: 'Puissance', value: '7 CV', note: 'fiscaux' },
+      { label: 'Vignette', value: '130\u00a0DT', note: 'par an' },
+      {
+        label: 'Carburant',
+        value: '5,8 L = 15 DT',
+        note: 'pour 100 km, environ'
+      }
+    ])
+    expect(engineFacts(engine)).to.deep.equal([])
+  })
+
+  it('takes the cheapest fuel from the ads when it is not sold new', () => {
+    expect(cheapestFuel(guide)).to.equal(undefined)
+    const commonEngines = [
+      { fuel: 'Essence', nbPosts: 9, sheetIds: [], cost: 15 },
+      { fuel: 'Diesel', nbPosts: 7, sheetIds: [], cost: 9 }
+    ]
+    expect(cheapestFuel({ ...guide, commonEngines })).to.equal(9)
+    const consumptions = [{ fuel: 'Essence', liters: 5, cost: 13 }]
+    expect(cheapestFuel({ ...guide, commonEngines, consumptions })).to.equal(13)
   })
 
   it('announces what the page holds', () => {

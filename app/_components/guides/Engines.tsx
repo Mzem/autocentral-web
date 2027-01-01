@@ -5,12 +5,19 @@ import {
   faChevronDown
 } from '@fortawesome/free-solid-svg-icons'
 import type { ReactNode } from 'react'
-import type { GuideModelDetail } from '../../../api/services/car-guides.service'
-import { engineTitle } from '../../_lib/guide'
+import type {
+  GuideCommonEngine,
+  GuideModelDetail
+} from '../../../api/services/car-guides.service'
+import { engineFacts, engineTitle } from '../../_lib/guide'
 import { dotNumber } from '../../helpers'
+import Label from '../Label'
 import VerdictBadge from './VerdictBadge'
 
 type Sheet = GuideModelDetail['reliability'][number]
+
+const CONSUMPTION_SOURCE =
+  'https://www.data.gouv.fr/datasets/emissions-de-co2-et-de-polluants-des-vehicules-commercialises-en-france/'
 
 /** A block that opens: what few people need stays out of the way. */
 export function More({
@@ -97,6 +104,30 @@ function SheetCard({ sheet }: { sheet: Sheet }) {
   )
 }
 
+/** Power, road tax and fuel of an engine: what is not known is not shown. */
+function Facts({ engine }: { engine: GuideCommonEngine }) {
+  const facts = engineFacts(engine)
+  if (facts.length === 0) return null
+  return (
+    <dl className='mt-2.5 flex gap-1.5 text-center'>
+      {facts.map(({ label, value, note }) => (
+        <div
+          key={label}
+          className='flex grow flex-col rounded-xl px-2 py-2 ring-1 ring-inset ring-ink-200'
+        >
+          <dt className='text-xs text-ink-500'>
+            <Label>{label}</Label>
+          </dt>
+          <dd className='whitespace-nowrap text-sm font-extrabold lg:text-base'>
+            {value}
+          </dd>
+          <dd className='text-xs text-ink-500'>{note}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /**
  * Engines of the cars for sale, as the sellers write them ("Essence 1.2"), with
  * what is known of each; then those hardly seen in Tunisia.
@@ -123,8 +154,9 @@ export default function Engines({ guide }: { guide: GuideModelDetail }) {
                   {dotNumber(engine.nbPosts)} annonces
                 </span>
               </h3>
+              <Facts engine={engine} />
               {known.length > 1 && (
-                <p className='mt-1 text-xs text-ink-600'>
+                <p className='mt-2.5 text-xs text-ink-600'>
                   {known.length} moteurs différents. Demandez lequel au vendeur.
                 </p>
               )}
@@ -134,7 +166,9 @@ export default function Engines({ guide }: { guide: GuideModelDetail }) {
                 ))}
               </div>
               {known.length === 0 ? (
-                <p className='text-sm text-ink-500'>Pas encore d&apos;avis.</p>
+                <p className='text-sm text-ink-500'>
+                  Pas encore d&apos;avis sûr sur ce moteur.
+                </p>
               ) : (
                 known.length === 1 &&
                 !engine.verdict && (
@@ -148,6 +182,20 @@ export default function Engines({ guide }: { guide: GuideModelDetail }) {
           )
         })}
       </ul>
+      {guide.commonEngines.some((engine) => engine.liters) && (
+        <p className='mt-3 text-xs text-ink-500'>
+          Litres annoncés par le constructeur. En vrai, comptez un peu plus.{' '}
+          <a
+            href={CONSUMPTION_SOURCE}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='underline-offset-2 hover:underline'
+          >
+            Sources : ADEME
+          </a>{' '}
+          et catalogue du neuf.
+        </p>
+      )}
       {rest.length > 0 && (
         <More title={`Moteurs plus rares (${rest.length})`}>
           <div className='grid items-start gap-3 md:grid-cols-2'>

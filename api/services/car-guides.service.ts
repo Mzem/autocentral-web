@@ -59,6 +59,12 @@ export interface GuideCommonEngine {
   /** Absent when this size hides several engines, or unknown ones. */
   verdict?: ReliabilityVerdict
   sheetIds: string[]
+  /** Fiscal power most seen in the ads, and its yearly road tax in dinars. */
+  cv?: number
+  tax?: number
+  /** Liters per 100 km announced by the constructor, and their price. */
+  liters?: number
+  cost?: number
 }
 
 export interface GuideGeneration {

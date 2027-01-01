@@ -22,6 +22,7 @@ import Label from '../_components/Label'
 import { localCarMakeLogoIds } from '../_lib/carMakeLogos'
 import { estimationPath } from '../_lib/estimate'
 import {
+  cheapestFuel,
   generationYears,
   guideAdvice,
   isRecentModel,
@@ -82,7 +83,7 @@ export default function GuideModel({ guide }: { guide: GuideModelDetail }) {
   const newModel = newModelOf(guide)
   const onSale = guide.newModels.filter((model) => model.isAvailable)
   const advice = guideAdvice(guide)
-  const cheapest = [...consumptions].sort((a, b) => a.cost - b.cost)[0]
+  const fuelCost = cheapestFuel(guide)
   const estimate = estimationPath({ make: make.name, model: name })
 
   return (
@@ -139,7 +140,7 @@ export default function GuideModel({ guide }: { guide: GuideModelDetail }) {
             />
             <Figure
               label='Carburant'
-              value={cheapest && `${cheapest.cost}\u00a0DT`}
+              value={fuelCost ? `${fuelCost}\u00a0DT` : undefined}
               note='pour 100 km, environ'
             />
           </dl>
@@ -203,13 +204,15 @@ export default function GuideModel({ guide }: { guide: GuideModelDetail }) {
             )}
           </dl>
         )}
-        {reliability.length > 0 && <Engines guide={guide} />}
         {reliability.length === 0 && (
           <p className='mt-4 rounded-2xl bg-ink-50 p-4 text-sm leading-relaxed text-ink-700 lg:text-base'>
             {isRecentModel(guide)
               ? `La ${fullName} est encore récente : on ne sait pas si ses moteurs durent longtemps. Demandez la durée de la garantie et le prix des pièces avant d'acheter.`
               : `Nous n'avons pas encore d'avis sûr sur les moteurs de la ${fullName}. Faites contrôler la voiture par un mécanicien avant de payer.`}
           </p>
+        )}
+        {reliability.length + guide.commonEngines.length > 0 && (
+          <Engines guide={guide} />
         )}
       </Section>
 
