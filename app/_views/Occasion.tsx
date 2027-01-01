@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -10,6 +11,7 @@ import Label from '../_components/Label'
 import OccasionLinks from '../_components/autocentral/OccasionLinks'
 import LinkCard from '../_components/guides/LinkCard'
 import CarPostCard from '../_components/car-posts/CarPostCard'
+import OtherSitesDivider from '../_components/car-posts/OtherSitesDivider'
 import { guideHref } from '../_lib/guide'
 import {
   inRegion,
@@ -71,6 +73,8 @@ export default function Occasion({
   const breadcrumb = occasionBreadcrumb(page)
   const where = inRegion(region?.name)
   const cars = [make?.name, model?.name].filter(Boolean).join(' ')
+  // The partner listings come first, over all the pages.
+  const firstOther = page.posts.findIndex((post) => !post.isPartner)
 
   const links = (
     <>
@@ -196,7 +200,10 @@ export default function Occasion({
         </h2>
         <ul className='mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3'>
           {page.posts.map((post, index) => (
-            <CarPostCard key={post.id} post={post} priority={index === 0} />
+            <Fragment key={post.id}>
+              {index === firstOther && <OtherSitesDivider />}
+              <CarPostCard post={post} priority={index === 0} />
+            </Fragment>
           ))}
         </ul>
 
