@@ -18,7 +18,7 @@ import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import { fuelLabel } from '../../types'
 import { whatsappNumber } from '../../_lib/merchant-contact'
-import { AC_URL, isFeaturedMerchant } from '../../_lib/site'
+import { AC_URL, isPartnerSeller } from '../../_lib/site'
 import AdminCarControls from '../tunisiancars/AdminCarControls'
 import CallButton from '../tunisiancars/CallButton'
 import WhatsAppButton from '../tunisiancars/WhatsAppButton'
@@ -32,9 +32,9 @@ import EstimateButton from './EstimateButton'
  * admin, the listings of the featured and connected sellers carry the star /
  * edit / delete controls.
  *
- * Listings of a partner seller (featured or connected) also carry the seller's
- * contact: an "Appeler" pill on the photo and the region - as the Tunisian Cars
- * showroom cards do. Every other listing shows neither.
+ * Partner listings also carry the seller's contact: an "Appeler" pill on the
+ * photo and the region - as the Tunisian Cars showroom cards do. Every other
+ * listing comes without them from the API.
  *
  * A removed ad (no longer online, only returned for the estimates) is greyed and
  * is not a link: it is a price reference, its detail can't be opened. In the
@@ -66,10 +66,7 @@ export default function CarPostCard({
     ) : null
 
   const removed = !!post.isRemoved || !!post.offline
-  // Partner sellers = featured ones + those who connected their Page.
-  const partner =
-    !removed &&
-    (isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected)
+  const partner = !removed && post.isPartner
   const region = partner ? post.region?.name : undefined
   const title =
     post.title || `${post.make ?? ''} ${post.model ?? ''}`.trim() || 'Annonce'
@@ -157,7 +154,7 @@ export default function CarPostCard({
         )}
 
         {/* Star / edit / delete - only rendered for a logged-in merchant. */}
-        {partner && (
+        {partner && isPartnerSeller(post.merchant) && (
           // Keyed: React drops the key of this card when it is rendered on the
           // server, and a neighbour would inherit the state of the controls.
           <AdminCarControls

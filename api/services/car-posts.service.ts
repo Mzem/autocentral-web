@@ -22,9 +22,12 @@ export interface CarPostListItem {
   source: string
   publishedAt: string
   publishedAtText: string
-  region: Region
-  merchant: MerchantListItem
-  phone: string
+  /** Published with the seller's agreement. The others were read on another site
+   *  and come without their seller (name, region, numbers). */
+  isPartner: boolean
+  region?: Region
+  merchant?: MerchantListItem
+  phone?: string
   phones?: string[]
   title: string
   image: string
@@ -58,8 +61,10 @@ export interface CarPost {
   urlSource: string | undefined
   publishedAt: string
   publishedAtText: string
-  region: Region
-  merchant: MerchantListItem
+  /** See CarPostListItem. Without it, no `description` either. */
+  isPartner: boolean
+  region?: Region
+  merchant?: MerchantListItem
   carEngine: CarModel | undefined
   phone: string | undefined
   phones: string[] | undefined
@@ -136,8 +141,6 @@ export interface GetCarPostsFilters {
   leasing?: boolean
   fcr?: boolean
   q?: string
-  /** Lift the 4-month freshness window applied to relevance (text) searches. */
-  broaden?: boolean
   /** Estimate comparables: also return the ads no longer online. */
   includeRemoved?: boolean
   includeHidden?: boolean
@@ -188,13 +191,20 @@ export function generateCarPostsQueryParams(
   if (filters.leasing) qp += '&leasing=true'
   if (filters.fcr) qp += '&fcr=true'
   if (filters.q) qp += `&q=${encodeURIComponent(filters.q)}`
-  if (filters.broaden) qp += '&broaden=true'
   if (filters.includeRemoved) qp += '&includeRemoved=true'
   if (filters.includeHidden) qp += '&includeHidden=true'
   if (filters.onlyDeleted) qp += '&onlyDeleted=true'
 
   return qp
 }
+
+/** Whether the visitor looks for something (text or filter). Without it, the
+ *  API only returns the partner listings. */
+export const isSearch = ({
+  merchantId: _merchantId,
+  ...criteria
+}: GetCarPostsFilters): boolean =>
+  generateCarPostsQueryParams({ ...criteria, page: 1 }) !== '?page=1'
 
 export async function getCarPosts(
   filters: GetCarPostsFilters,
@@ -303,6 +313,25 @@ export async function getCarPost(
   } catch (e) {
     if (e instanceof ApiError) return undefined
     console.error('GET car post error')
+    throw e
+  }
+}
+
+/**
+ * Page that replaces a listing too old to be shown, under /occasion ('' for all
+ * the used cars); undefined for any other listing.
+ */
+export async function getOldCarPostPage(
+  id: string
+): Promise<string | undefined> {
+  try {
+    const { content } = await apiGet<{ path: string }>(
+      `car-posts/${encodeURIComponent(id)}/old-page`,
+      3600
+    )
+    return content.path
+  } catch (e) {
+    if (e instanceof ApiError) return undefined
     throw e
   }
 }

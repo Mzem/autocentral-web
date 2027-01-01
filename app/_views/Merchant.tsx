@@ -86,8 +86,6 @@ export default async function MerchantView({
 
   const filters = fromQueryParamsToGetCarPostsFilters(searchParams)
   filters.merchantId = merchant.id
-  // A seller's page has no time limit, searches included.
-  if (filters.q) filters.broaden = true
   // API hiccup on the listings only: keep the seller's page up.
   const posts = await getCarPosts(filters).catch(() => [])
 

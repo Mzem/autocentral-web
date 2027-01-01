@@ -48,7 +48,7 @@ const highlights = (
   { icon: faCircleCheck, title: '100% gratuit' }
 ]
 
-/** Link to the search engine (= every other seller's listings). */
+/** Link to the search engine, which also covers the other sites. */
 function OtherSellersLink() {
   return (
     <Link
@@ -56,7 +56,7 @@ function OtherSellersLink() {
       className='inline-flex max-w-full items-center gap-2 rounded-full bg-brand-600 px-5 py-3.5 text-center text-sm sm:px-7 font-semibold text-white shadow-lg shadow-brand-600/25 transition-colors hover:bg-brand-500'
     >
       <FontAwesomeIcon icon={faMagnifyingGlass} className='h-4 w-4' />
-      Voir les annonces des autres vendeurs
+      Rechercher parmi toutes les annonces
       <FontAwesomeIcon icon={faArrowRight} className='h-3.5 w-3.5' />
     </Link>
   )

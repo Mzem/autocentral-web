@@ -1,16 +1,17 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import {
   CarPost,
-  getCarPost as fetchCarPost
+  getCarPost as fetchCarPost,
+  getOldCarPostPage
 } from '../../api/services/car-posts.service'
 import { getOccasionLinks } from '../../api/services/occasion.service'
 import OccasionLinks from '../_components/autocentral/OccasionLinks'
 import CarPostDetail from '../_components/tunisiancars/CarPostDetail'
 import { carJsonLd } from '../_lib/car-json-ld'
-import { occasionLabel } from '../_lib/occasion'
-import { AC_URL, isFeaturedMerchant } from '../_lib/site'
+import { occasionHref, occasionLabel } from '../_lib/occasion'
+import { AC_URL } from '../_lib/site'
 import { dotNumber } from '../helpers'
 import { fuelLabel } from '../types'
 
@@ -92,17 +93,20 @@ export async function annonceMetadata(
 export default async function AnnonceDetail({ id }: { id: string }) {
   const post = isCarPostId(id) ? await getCarPost(id) : null
 
-  // Unknown / deleted listing: a real 404 (search engines were indexing the
-  // "introuvable" page as a duplicate with its own canonical).
-  if (!post) notFound()
+  if (!post) {
+    // Too old to be shown: search engines and shared links go on with the cars
+    // of the same model.
+    const page = isCarPostId(id) ? await getOldCarPostPage(id) : undefined
+    if (page !== undefined) permanentRedirect(occasionHref(page))
+    // Unknown / deleted listing: a real 404 (search engines were indexing the
+    // "introuvable" page as a duplicate with its own canonical).
+    notFound()
+  }
 
-  // The region is only shown for the partner sellers (see CarPostDetail).
-  const isPartner =
-    isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected
   const links = await getOccasionLinks({
     make: post.make,
     model: post.model,
-    regionId: isPartner ? post.region?.id : undefined
+    regionId: post.region?.id
   })
 
   return (

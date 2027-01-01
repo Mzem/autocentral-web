@@ -10,6 +10,7 @@ import {
   type LeadStats,
   type SellerStats
 } from '../../_lib/leadStats'
+import { isPartnerSeller } from '../../_lib/site'
 import { useMerchantKey } from '../../_lib/useMerchantKey'
 
 const PERIODS = [
@@ -353,7 +354,11 @@ export default function LeadStatsView() {
                       />
                     </label>
                   )}
-                  <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
+                  {isPartnerSeller({ ...r, id: r.merchantId }) ? (
+                    <NewTabLink href={`/${r.merchantId}`}>{r.name}</NewTabLink>
+                  ) : (
+                    <span className='font-semibold'>{r.name}</span>
+                  )}
                   {stats.allSellers && <SellerTags seller={r} />}
                 </div>
               )}

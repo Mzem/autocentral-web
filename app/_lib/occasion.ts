@@ -64,7 +64,7 @@ export function occasionTexts(
   const sentences = [
     `${ads} de ${cars ?? 'voitures'} d'occasion ${where}, publiée${
       page.count > 1 ? 's' : ''
-    } ces 4 derniers mois.`
+    } ces 3 derniers mois.`
   ]
   if (page.medianPrice && page.lowPrice && page.highPrice)
     sentences.push(

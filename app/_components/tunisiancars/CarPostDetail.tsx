@@ -27,7 +27,7 @@ import Label from '../Label'
 import EstimateButton from '../car-posts/EstimateButton'
 import { fuelLabel } from '../../types'
 import { Linkify } from '../../Linkify'
-import { AC_URL, TC_MERCHANT_ID, isFeaturedMerchant } from '../../_lib/site'
+import { AC_URL, TC_MERCHANT_ID, isPartnerSeller } from '../../_lib/site'
 import { track } from '../../_lib/track'
 import { fetchCarPostDetail } from '../../_lib/useMerchantKey'
 import DetailGallery from './DetailGallery'
@@ -75,15 +75,9 @@ function Content({ post }: { post: CarPost }) {
   const phones = rawPhones.filter(isValid)
 
   const isTunisianCars = post.merchant?.id === TC_MERCHANT_ID
-  // Featured sellers (Autocentral home) get the same treatment as the showroom:
-  // their region and contact are shown.
-  // So do the partners, who connected their Page.
-  const isFeatured =
-    isFeaturedMerchant(post.merchant?.id) || !!post.merchant?.isConnected
-  // Only genuine Tunisian Cars sales and featured sellers expose the seller's
-  // contact. On-behalf and external (scraped) listings show nothing here (their
-  // contact is elsewhere).
-  const showContact = isTunisianCars ? !post.isOnBehalf : isFeatured
+  // Only the partner listings show who sells the car. On-behalf ones don't, and
+  // the API leaves the seller out of those read on another site.
+  const showContact = post.isPartner && !(isTunisianCars && post.isOnBehalf)
   const sellerName = isTunisianCars
     ? 'Tunisian Cars'
     : post.merchant?.name || 'le vendeur'
@@ -104,10 +98,7 @@ function Content({ post }: { post: CarPost }) {
     }`.trim() || null
   const fuelVal = post.fuel ? fuelLabel(post.fuel) : null
   const gearboxVal = post.gearbox || null
-  // Region for Tunisian Cars listings (incl. on-behalf) and featured sellers;
-  // hidden for external.
-  const regionVal =
-    isTunisianCars || isFeatured ? post.region?.name || null : null
+  const regionVal = post.region?.name || null
 
   const eng = post.carEngine
   const consumption =
@@ -187,12 +178,16 @@ function Content({ post }: { post: CarPost }) {
         <FontAwesomeIcon icon={faShop} className='h-4 w-4 text-brand-500' />
         <span>
           Vendu par{' '}
-          <Link
-            href={`/${post.merchant.id}`}
-            className='text-brand-600 underline underline-offset-4 hover:text-brand-500'
-          >
-            {sellerName}
-          </Link>
+          {isPartnerSeller(post.merchant) ? (
+            <Link
+              href={`/${post.merchant?.id}`}
+              className='text-brand-600 underline underline-offset-4 hover:text-brand-500'
+            >
+              {sellerName}
+            </Link>
+          ) : (
+            sellerName
+          )}
         </span>
       </p>
       <div className='flex flex-col gap-2.5'>

@@ -1,15 +1,12 @@
 import {
   CarPostListItem,
-  generateCarPostsQueryParams,
-  getCarPosts
+  getCarPosts,
+  isSearch
 } from '../../api/services/car-posts.service'
 import CarPostsFeed from '../_components/car-posts/CarPosts'
 import { fromQueryParamsToGetCarPostsFilters } from '../helpers'
 
 export type SearchParams = { [key: string]: string | string[] | undefined }
-
-/** Query string of the feed without any criterion. */
-const DEFAULT_FEED = generateCarPostsQueryParams({ page: 1 })
 
 /** Last default feed received, shown when the API fails (kept in memory). */
 let lastDefaultFeed: CarPostListItem[] = []
@@ -26,18 +23,12 @@ export default async function AnnoncesSearch({
 }) {
   const filters = fromQueryParamsToGetCarPostsFilters(searchParams)
 
-  const isDefaultFeed = generateCarPostsQueryParams(filters) === DEFAULT_FEED
+  const isDefaultFeed = filters.page === 1 && !isSearch(filters)
 
   let initialPosts: CarPostListItem[] = []
   let loadFailed = false
   try {
     initialPosts = await getCarPosts(filters, 0)
-    // Nothing in the last 4 months for this text search: widen to every
-    // listing (the feed then keeps paging with the widened window).
-    if (initialPosts.length === 0 && filters.q?.trim() && !filters.broaden) {
-      filters.broaden = true
-      initialPosts = await getCarPosts(filters, 0)
-    }
     if (isDefaultFeed && initialPosts.length > 0) lastDefaultFeed = initialPosts
   } catch {
     // API down or too slow: never pretend that there is no listing.

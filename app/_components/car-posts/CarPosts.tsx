@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Fragment, useEffect, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
@@ -17,7 +17,6 @@ import {
   faArrowTrendDown,
   faArrowTrendUp,
   faEquals,
-  faClock,
   faLeaf,
   faTag,
   faUserTie,
@@ -26,10 +25,12 @@ import {
 import {
   CarPostListItem,
   generateCarPostsQueryParams,
-  GetCarPostsFilters
+  GetCarPostsFilters,
+  isSearch
 } from '../../../api/services/car-posts.service'
 import { dotNumber } from '../../helpers'
 import { Fuel, fuelLabel } from '../../types'
+import { useMerchantKey } from '../../_lib/useMerchantKey'
 import Label from '../Label'
 import RangeSlider from '../RangeSlider'
 import FeaturedCarPosts from './FeaturedCarPosts'
@@ -210,11 +211,12 @@ export default function CarPostsFeed({
   const [searchText, setSearchText] = useState<string>(initialFilters?.q || '')
 
   const [showFilters, setShowFilters] = useState(merchantId ? false : true)
-  // A relevance search (make/model/text) surfaces only the last 4 months by
-  // default; "broaden" lifts that freshness window. `freshnessLimited` reflects
-  // the query that produced the CURRENT results (so the note/button match them).
-  const [broaden, setBroaden] = useState(initialFilters?.broaden || false)
-  const [freshnessLimited, setFreshnessLimited] = useState(false)
+  // Whether the results on screen come from a search: without one, the engine
+  // only shows the partner listings.
+  const [searched, setSearched] = useState(
+    !!initialFilters && isSearch(initialFilters)
+  )
+  const { key: adminKey } = useMerchantKey()
 
   const searchDivRef = useRef<HTMLDivElement | null>(null)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
@@ -253,33 +255,27 @@ export default function CarPostsFeed({
   const toggleFuel = (f: Fuel) =>
     setFuel(fuel.includes(f) ? fuel.filter((x) => x !== f) : [...fuel, f])
 
-  // `broadenArg` defaults to the current state so infinite-scroll keeps whatever
-  // window the last search used; explicit calls (new search / "broaden") pass it.
-  function fetchPosts(page: number, broadenArg: boolean = broaden) {
+  function fetchPosts(page: number) {
     setPage(page)
     setLoadingPosts(true)
     setFailedPage(null)
     if (page === 1) setRefreshing(true)
-    const filters = { ...stateToFilters(page), broaden: broadenArg }
-    const relevance = !!filters.q && filters.q.trim().length > 0
+    const filters = stateToFilters(page)
     const url = '/api/car-posts' + generateCarPostsQueryParams(filters)
-    fetch(url, { cache: 'no-store' })
+    fetch(url, {
+      cache: 'no-store',
+      // The site admin also gets the older listings of the other sites.
+      headers: adminKey ? { 'x-auth-key': adminKey } : undefined
+    })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()
       })
       .then((newPosts) => {
-        // Nothing in the last 4 months for this search (e.g. "gts"): look in
-        // every listing right away instead of showing an empty page.
-        if (relevance && !broadenArg && page === 1 && newPosts.length === 0) {
-          setBroaden(true)
-          fetchPosts(1, true)
-          return
-        }
         if (page === 1) setPosts(newPosts)
         else setPosts([...posts, ...newPosts])
         setHasMore(newPosts.length !== 0)
-        setFreshnessLimited(relevance && !broadenArg)
+        setSearched(isSearch(filters))
         setLoadingPosts(false)
         setRefreshing(false)
       })
@@ -293,8 +289,6 @@ export default function CarPostsFeed({
   }
 
   function handleNewSearch() {
-    // A brand-new search resets the freshness window back to "last 4 months".
-    setBroaden(false)
     const qp = generateCarPostsQueryParams(stateToFilters(1))
     if (merchantId) {
       // Merchant page keeps the server round-trip (its header follows the search).
@@ -307,13 +301,7 @@ export default function CarPostsFeed({
     requestAnimationFrame(() =>
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     )
-    fetchPosts(1, false)
-  }
-
-  // "Élargir" - re-run the same search without the 4-month freshness window.
-  function broadenSearch() {
-    setBroaden(true)
-    fetchPosts(1, true)
+    fetchPosts(1)
   }
 
   const scrollToSearch = () => {
@@ -324,6 +312,11 @@ export default function CarPostsFeed({
   useEffect(() => {
     if (id) setSelectedPostId(id)
   }, [id, initialPosts])
+
+  // The first results come from the server, which doesn't know the admin.
+  useEffect(() => {
+    if (adminKey && searched && !merchantId) fetchPosts(1)
+  }, [adminKey])
 
   // Show the mobile "back to search" FAB only once the search bar has scrolled
   // out of view above the viewport.
@@ -351,6 +344,11 @@ export default function CarPostsFeed({
     observer.observe(el)
     return () => observer.disconnect()
   }, [hasMore, loadingPosts, failedPage, page, posts])
+
+  // The partner listings come first, over all the pages.
+  const firstOther = merchantId
+    ? -1
+    : posts.findIndex((post) => !post.isPartner)
 
   return (
     <>
@@ -608,32 +606,17 @@ export default function CarPostsFeed({
         </span>
       </div>
 
-      {!merchantId && freshnessLimited && (
-        <div
-          className={`${contentWrap} mb-3 flex flex-col gap-2 rounded-xl bg-brand-500/5 p-3 ring-1 ring-brand-500/15 sm:flex-row sm:items-center sm:justify-between`}
+      {!merchantId && !searched && !refreshing && (
+        <p
+          className={`${contentWrap} mb-3 flex items-center gap-2 text-xs text-ink-600 lg:text-sm`}
         >
-          <p className='flex items-center gap-2 text-xs text-ink-600 lg:text-sm'>
-            <FontAwesomeIcon
-              icon={faClock}
-              className='h-4 w-4 shrink-0 text-brand-500'
-            />
-            Résultats des 4 derniers mois pour cette recherche.
-          </p>
-          <button
-            type='button'
-            onClick={broadenSearch}
-            disabled={loadingPosts}
-            className='inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-500 disabled:cursor-not-allowed disabled:opacity-60 lg:text-sm'
-          >
-            {loadingPosts && (
-              <FontAwesomeIcon
-                icon={faSpinner}
-                className='h-3.5 w-3.5 animate-spin'
-              />
-            )}
-            Élargir à toutes les annonces
-          </button>
-        </div>
+          <FontAwesomeIcon
+            icon={faMagnifyingGlass}
+            className='h-4 w-4 shrink-0 text-brand-500'
+          />
+          Annonces de nos vendeurs partenaires. Lancez une recherche pour voir
+          aussi celles des autres sites.
+        </p>
       )}
 
       <div className={`${contentWrap} ${contentText}`}>
@@ -666,7 +649,18 @@ export default function CarPostsFeed({
             }`}
           >
             {posts.map((post, index) => (
-              <CarPostCard key={post.id} post={post} priority={index === 0} />
+              <Fragment key={post.id}>
+                {index === firstOther && (
+                  <li className='col-span-full flex list-none items-center gap-4 pt-2'>
+                    <span className='h-px flex-1 bg-ink-200' />
+                    <h2 className='text-sm font-bold text-ink-700 lg:text-base'>
+                      Annonces venant d&apos;autres sites
+                    </h2>
+                    <span className='h-px flex-1 bg-ink-200' />
+                  </li>
+                )}
+                <CarPostCard post={post} priority={index === 0} />
+              </Fragment>
             ))}
           </ul>
         )}

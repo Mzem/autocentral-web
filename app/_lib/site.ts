@@ -34,6 +34,12 @@ export const FEATURED_MERCHANT_IDS: readonly string[] = [
 export const isFeaturedMerchant = (merchantId?: string | null): boolean =>
   !!merchantId && FEATURED_MERCHANT_IDS.includes(merchantId)
 
+/** Sellers with a page here: the two above and those who connected their Page. */
+export const isPartnerSeller = (merchant?: {
+  id: string
+  isConnected?: boolean
+}): boolean => isFeaturedMerchant(merchant?.id) || !!merchant?.isConnected
+
 /** Test accounts: their page stays reachable but out of search engines. */
 export const NOINDEX_MERCHANT_IDS: readonly string[] = [
   'testeur',
