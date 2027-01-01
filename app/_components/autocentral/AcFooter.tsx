@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faGears, faStore, faTags } from '@fortawesome/free-solid-svg-icons'
+import { faBookOpen, faStore, faTags } from '@fortawesome/free-solid-svg-icons'
 import { acNavLinks } from '../../_lib/nav'
 import Label from '../Label'
 import InstallAppButton from '../tunisiancars/InstallAppButton'
@@ -69,8 +69,8 @@ export default function AcFooter({
               href='/fiche-technique'
               className='inline-flex items-center gap-1.5 transition-colors hover:text-white'
             >
-              <FontAwesomeIcon icon={faGears} className='h-3 w-3' />
-              Fiches techniques
+              <FontAwesomeIcon icon={faBookOpen} className='h-3 w-3' />
+              <Label>{"Guide d'achat"}</Label>
             </Link>
           </nav>
           <p>© {new Date().getFullYear()} Autocentral · Tous droits réservés</p>

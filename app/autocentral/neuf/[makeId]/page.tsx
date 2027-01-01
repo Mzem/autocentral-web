@@ -1,19 +1,25 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowLeft,
+  faBookOpen,
+  faTags
+} from '@fortawesome/free-solid-svg-icons'
 import {
   getNewCarMake,
   makeLogo,
+  MERGED_NEW_MAKES,
   NewCarModel,
   sharpImage
 } from '../../../../api/services/new-cars.service'
 import { localCarMakeLogoIds } from '../../../_lib/carMakeLogos'
-import {
-  DiscontinuedBadge,
-  HistoryBadge
-} from '../../../_components/new-cars/NewCarBadges'
+import { DiscontinuedBadge } from '../../../_components/new-cars/NewCarBadges'
+import LinkCard from '../../../_components/guides/LinkCard'
+import { LogoBox } from '../../../_components/guides/MakeTile'
+import { guideHref } from '../../../_lib/guide'
+import { occasionHref, price } from '../../../_lib/occasion'
 import { acPageMetadata } from '../../../_lib/site-metadata'
 import { dotNumber } from '../../../helpers'
 
@@ -34,6 +40,10 @@ export async function generateMetadata({
 }
 
 function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
+  // The older versions are on the page of the model, after the current ones.
+  const nbVersions = model.isAvailable
+    ? model.nbVersions - model.nbDiscontinuedVersions
+    : model.nbVersions
   return (
     <Link
       href={`/neuf/${makeId}/${model.slug}`}
@@ -53,15 +63,11 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
       </span>
       <span className='flex flex-1 flex-col gap-1 p-3'>
         <span className='font-bold leading-tight'>{model.name}</span>
-        {!model.isAvailable ? (
+        {!model.isAvailable && (
           <span>
             <DiscontinuedBadge />
           </span>
-        ) : model.hasHistory ? (
-          <span>
-            <HistoryBadge short />
-          </span>
-        ) : null}
+        )}
         <span className='text-xs text-white/60'>
           {model.isAvailable
             ? model.minPrice
@@ -75,14 +81,11 @@ function ModelCard({ model, makeId }: { model: NewCarModel; makeId: string }) {
               }`
             : 'Plus commercialisée'}
         </span>
-        <span className='mt-auto text-[0.7rem] text-white/45'>
-          {model.nbVersions} version{model.nbVersions > 1 ? 's' : ''}
-          {model.isAvailable && model.nbDiscontinuedVersions > 0
-            ? ` dont ${model.nbDiscontinuedVersions} ancienne${
-                model.nbDiscontinuedVersions > 1 ? 's' : ''
-              }`
-            : ''}
-        </span>
+        {nbVersions > 0 && (
+          <span className='mt-auto text-[0.7rem] text-white/45'>
+            {nbVersions} version{nbVersions > 1 ? 's' : ''}
+          </span>
+        )}
       </span>
     </Link>
   )
@@ -93,9 +96,11 @@ export default async function NewCarsMakePage({
 }: {
   params: { makeId: string }
 }) {
+  const merged = MERGED_NEW_MAKES[params.makeId]
+  if (merged) permanentRedirect(`/neuf/${merged}`)
   const detail = await getNewCarMake(params.makeId)
   if (!detail) notFound()
-  const { make, models } = detail
+  const { make, models, used, guidePath } = detail
   const logo = makeLogo(make, localCarMakeLogoIds())
   const onSale = models.filter((m) => m.isAvailable)
   const past = models.filter((m) => !m.isAvailable)
@@ -113,11 +118,7 @@ export default async function NewCarsMakePage({
         <div className='mt-4 flex items-center gap-4'>
           {logo && (
             <span className='flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white p-2 lg:h-16 lg:w-16'>
-              <img
-                src={logo}
-                alt=''
-                className='max-h-full max-w-full object-contain'
-              />
+              <LogoBox logo={logo} name={make.name} className='h-full w-full' />
             </span>
           )}
           <div>
@@ -145,6 +146,30 @@ export default async function NewCarsMakePage({
             </li>
           ))}
         </ul>
+
+        {(used || guidePath) && (
+          <div className='mt-8 grid gap-3 md:grid-cols-2'>
+            {used && (
+              <LinkCard
+                href={occasionHref(used.path)}
+                icon={faTags}
+                title={`${make.name} d'occasion`}
+              >
+                {dotNumber(used.count)} annonce{used.count > 1 ? 's' : ''}
+                {used.medianPrice && ` · autour de ${price(used.medianPrice)}`}
+              </LinkCard>
+            )}
+            {guidePath && (
+              <LinkCard
+                href={guideHref(guidePath)}
+                icon={faBookOpen}
+                title={`Guide d'achat ${make.name}`}
+              >
+                Quel moteur choisir, quoi vérifier, la vignette
+              </LinkCard>
+            )}
+          </div>
+        )}
 
         {past.length > 0 && (
           <>

@@ -4,6 +4,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
   faArrowRight,
   faArrowsRotate,
+  faBookOpen,
   faChartLine,
   faCircleCheck,
   faGavel,
@@ -237,6 +238,29 @@ export default async function AutocentralHome() {
         </div>
       </section>
 
+      {/* ───────── Guide d'achat ───────── */}
+      <section className='border-t border-ink-100 bg-ink-50 text-ink-950'>
+        <div className='mx-auto flex w-[92%] flex-col items-start gap-5 py-10 xl:max-w-6xl lg:flex-row lg:items-center lg:justify-between lg:py-12'>
+          <div className='max-w-xl'>
+            <h2 className='inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand-500'>
+              <FontAwesomeIcon icon={faBookOpen} className='h-4 w-4' />
+              Guide d&apos;achat
+            </h2>
+            <p className='mt-3 text-xl font-extrabold tracking-tight lg:text-2xl'>
+              Avant d&apos;acheter&nbsp;: quel moteur choisir, quoi vérifier,
+              combien ça coûte.
+            </p>
+          </div>
+          <Link
+            href='/fiche-technique'
+            className='inline-flex shrink-0 items-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-brand-600 lg:text-base'
+          >
+            Choisir un modèle
+            <FontAwesomeIcon icon={faArrowRight} className='h-3.5 w-3.5' />
+          </Link>
+        </div>
+      </section>
+
       {/* ───────── Véhicules neufs (juste avant le footer) ───────── */}
       <section className='bg-black text-white'>
         <div className='mx-auto flex w-[92%] flex-col items-start gap-6 py-10 xl:max-w-6xl lg:flex-row lg:items-center lg:justify-between lg:py-14'>
@@ -256,7 +280,7 @@ export default async function AutocentralHome() {
                     src={`/car-makes/${id}.svg`}
                     alt={name}
                     loading='lazy'
-                    className='h-7 w-auto brightness-0 invert opacity-60 lg:h-8'
+                    className='h-7 w-14 object-contain brightness-0 invert opacity-60 lg:h-8 lg:w-16'
                   />
                 </li>
               ))}

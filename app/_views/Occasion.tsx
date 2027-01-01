@@ -1,10 +1,16 @@
 import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import {
+  faBookOpen,
+  faCarSide,
+  faMagnifyingGlass
+} from '@fortawesome/free-solid-svg-icons'
 import type { OccasionPage } from '../../api/services/occasion.service'
 import Label from '../_components/Label'
 import OccasionLinks from '../_components/autocentral/OccasionLinks'
+import LinkCard from '../_components/guides/LinkCard'
 import CarPostCard from '../_components/car-posts/CarPostCard'
+import { guideHref } from '../_lib/guide'
 import {
   inRegion,
   mileage,
@@ -60,7 +66,7 @@ export default function Occasion({
   page: OccasionPage
   pageNumber: number
 }) {
-  const { make, model, region } = page
+  const { make, model, region, guidePath, newModel } = page
   const { h1, summary } = occasionTexts(page, pageNumber)
   const breadcrumb = occasionBreadcrumb(page)
   const where = inRegion(region?.name)
@@ -154,6 +160,32 @@ export default function Occasion({
               />
             )}
           </dl>
+        )}
+
+        {(guidePath || newModel) && (
+          <div className='mt-4 grid gap-3 md:grid-cols-2'>
+            {guidePath && (
+              <LinkCard
+                href={guideHref(guidePath)}
+                icon={faBookOpen}
+                title={`${cars} : lisez avant d'acheter`}
+              >
+                Quel moteur choisir, quoi vérifier, la vignette
+              </LinkCard>
+            )}
+            {newModel && (
+              <LinkCard
+                href={`/neuf/${newModel.makeId}/${newModel.slug}`}
+                icon={faCarSide}
+                image={newModel.image}
+                title={`${make!.name} ${newModel.name} neuve`}
+              >
+                {newModel.minPrice
+                  ? `À partir de ${dotNumber(newModel.minPrice)} DT`
+                  : 'Voir les versions'}
+              </LinkCard>
+            )}
+          </div>
         )}
 
         {/* The entry page is mostly a directory: its links come first. */}

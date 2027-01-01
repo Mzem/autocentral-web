@@ -1,3 +1,4 @@
+import type { EngineReliability } from './car-guides.service'
 import {
   SELLERS_TAG,
   apiGet,
@@ -66,6 +67,10 @@ export interface CarPost {
   region?: Region
   merchant?: MerchantListItem
   carEngine: CarModel | undefined
+  /** Buying guide of its model ("renault/clio"). */
+  guidePath?: string
+  /** What is known of its engine, when the ad leaves no doubt. */
+  reliability?: EngineReliability
   phone: string | undefined
   phones: string[] | undefined
   title: string | undefined

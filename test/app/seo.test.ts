@@ -13,7 +13,8 @@ describe('buildSitemap', () => {
       { makeId: 'kia', slug: 'picanto' },
       { makeId: 'kia', slug: 'rio' }
     ],
-    occasionPages: [{ path: 'kia/rio/tunis', date: '2026-12-29' }]
+    occasionPages: [{ path: 'kia/rio/tunis', date: '2026-12-29' }],
+    guidePaths: ['kia', 'kia/rio']
   })
 
   it('lists the fixed pages, new cars, sellers and ads', () => {
@@ -28,6 +29,12 @@ describe('buildSitemap', () => {
   it('lists the used cars pages', () => {
     expect(xml).to.contain(
       '<loc>https://autocentral.tn/occasion/kia/rio/tunis</loc><lastmod>2026-12-29</lastmod>'
+    )
+  })
+
+  it('lists the buying guides', () => {
+    expect(xml).to.contain(
+      '<loc>https://autocentral.tn/fiche-technique/kia/rio</loc>'
     )
   })
 

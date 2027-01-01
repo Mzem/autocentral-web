@@ -7,6 +7,8 @@ export interface SitemapData {
   /** Professional sellers with ads on sale. */
   merchantIds: string[]
   newModels: { makeId: string; slug: string }[]
+  /** Buying guides: "renault", "renault/clio". Absent from an older API. */
+  guidePaths?: string[]
   /** Used cars by make, model and region, with the day of their latest ad. */
   occasionPages: { path: string; date: string }[]
 }

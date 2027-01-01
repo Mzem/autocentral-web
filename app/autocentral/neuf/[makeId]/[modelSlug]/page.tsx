@@ -1,21 +1,26 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowLeft,
-  faMagnifyingGlass
+  faBookOpen,
+  faMagnifyingGlass,
+  faTags
 } from '@fortawesome/free-solid-svg-icons'
 import {
   getNewCarModel,
+  MERGED_NEW_MAKES,
   sharpImage
 } from '../../../../../api/services/new-cars.service'
+import CarPostCard from '../../../../_components/car-posts/CarPostCard'
+import { More } from '../../../../_components/guides/Engines'
+import LinkCard from '../../../../_components/guides/LinkCard'
 import NewCarVersions from '../../../../_components/new-cars/NewCarVersions'
 import PriceHistoryChart from '../../../../_components/new-cars/PriceHistoryChart'
-import {
-  DiscontinuedBadge,
-  HistoryBadge
-} from '../../../../_components/new-cars/NewCarBadges'
+import { DiscontinuedBadge } from '../../../../_components/new-cars/NewCarBadges'
+import { guideHref } from '../../../../_lib/guide'
+import { occasionHref, price } from '../../../../_lib/occasion'
 import { acPageMetadata } from '../../../../_lib/site-metadata'
 import { dotNumber } from '../../../../helpers'
 
@@ -49,9 +54,16 @@ export default async function NewCarModelPage({
   params: Params
   searchParams: { v?: string }
 }) {
+  const merged = MERGED_NEW_MAKES[params.makeId]
+  if (merged) permanentRedirect(`/neuf/${merged}`)
   const detail = await getNewCarModel(params.makeId, params.modelSlug)
   if (!detail) notFound()
-  const { make, model, versions, nbUsedPosts } = detail
+  const { make, model, versions, used, guidePath } = detail
+  const usedPosts = detail.usedPosts ?? []
+  const onSale = versions.filter((version) => version.isAvailable)
+  // A model no longer sold has nothing but older versions.
+  const main = onSale.length > 0 ? onSale : versions
+  const older = versions.filter((version) => !main.includes(version))
   const priceHistory = detail.priceHistory ?? []
   const priceSources = detail.priceSources ?? []
   const fullName = `${make.name} ${model.name}`
@@ -72,10 +84,9 @@ export default async function NewCarModelPage({
               <h1 className='text-2xl font-extrabold tracking-tight lg:text-4xl'>
                 {fullName}
               </h1>
-              {(!model.isAvailable || model.hasHistory) && (
-                <p className='mt-2 flex flex-wrap gap-2'>
-                  {!model.isAvailable && <DiscontinuedBadge />}
-                  {model.hasHistory && <HistoryBadge />}
+              {!model.isAvailable && (
+                <p className='mt-2'>
+                  <DiscontinuedBadge />
                 </p>
               )}
               <p className='mt-2 text-base text-white/75 lg:text-lg'>
@@ -92,25 +103,21 @@ export default async function NewCarModelPage({
                   : 'Plus vendue neuve'}
               </p>
               <p className='text-sm text-white/50'>
-                {versions.length} version{versions.length > 1 ? 's' : ''}
-                {model.isAvailable && model.nbDiscontinuedVersions > 0
-                  ? ` dont ${model.nbDiscontinuedVersions} ancienne${
-                      model.nbDiscontinuedVersions > 1 ? 's' : ''
-                    } (plus vendue${
-                      model.nbDiscontinuedVersions > 1 ? 's' : ''
-                    })`
-                  : ''}
+                {main.length} version{main.length > 1 ? 's' : ''}
+                {model.isAvailable ? ' en vente' : ''}
               </p>
-              {nbUsedPosts > 0 && (
+              {used && (
                 <Link
-                  href={`/annonces?q=${encodeURIComponent(fullName)}`}
+                  href={occasionHref(used.path)}
                   className='mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-white/85'
                 >
                   <FontAwesomeIcon
                     icon={faMagnifyingGlass}
                     className='h-3.5 w-3.5'
                   />
-                  Voir les {fullName} d&apos;occasion
+                  {used.count > 1
+                    ? `${dotNumber(used.count)} ${used.name} d'occasion`
+                    : `${used.name} d'occasion`}
                 </Link>
               )}
             </div>
@@ -129,31 +136,92 @@ export default async function NewCarModelPage({
 
       <section className='bg-white text-ink-950'>
         <div className='mx-auto w-[92%] py-8 xl:max-w-6xl lg:py-12'>
-          {/* The model's "à partir de" price over the years, all sources
-              merged into this one sheet. */}
-          {priceHistory.length > 1 && (
-            <div className='mb-10 max-w-3xl'>
-              <h2 className='text-lg font-extrabold tracking-tight'>
-                Évolution du prix d&apos;appel
-              </h2>
-              <p className='mt-1 text-xs text-ink-500'>
-                Prix « à partir de » de la {fullName} neuve
-                {priceSources.length > 0
-                  ? ` · sources : ${priceSources.join(', ')}`
-                  : ''}
-              </p>
-              <div className='mt-3'>
-                <PriceHistoryChart
-                  points={priceHistory}
-                  ongoing={model.isAvailable}
-                />
-              </div>
-            </div>
-          )}
+          {/* What is sold today comes first and alone. */}
           <NewCarVersions
-            versions={versions}
+            title={model.isAvailable ? 'Versions en vente' : 'Versions'}
+            versions={main}
             initialVersionId={searchParams.v}
           />
+
+          {(used || guidePath) && (
+            <section className='mt-12'>
+              <h2 className='text-lg font-extrabold tracking-tight lg:text-xl'>
+                {used ? `${used.name} d'occasion` : "Avant d'acheter"}
+              </h2>
+              <div className='mt-4 grid gap-3 md:grid-cols-2'>
+                {used && (
+                  <LinkCard
+                    href={occasionHref(used.path)}
+                    icon={faTags}
+                    title={
+                      used.count > 1
+                        ? `Voir les ${dotNumber(used.count)} annonces`
+                        : "Voir l'annonce"
+                    }
+                  >
+                    {used.medianPrice
+                      ? `Autour de ${price(used.medianPrice)}`
+                      : 'Toutes les annonces en Tunisie'}
+                  </LinkCard>
+                )}
+                {guidePath && (
+                  <LinkCard
+                    href={guideHref(guidePath)}
+                    icon={faBookOpen}
+                    title={`${fullName} : lisez avant d'acheter`}
+                  >
+                    Quel moteur choisir, quoi vérifier, la vignette
+                  </LinkCard>
+                )}
+              </div>
+              {usedPosts.length > 0 && (
+                <ul className='mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4'>
+                  {usedPosts.map((post) => (
+                    <CarPostCard key={post.id} post={post} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {(older.length > 0 || priceHistory.length > 1) && (
+            <section className='mt-12'>
+              <h2 className='text-lg font-extrabold tracking-tight lg:text-xl'>
+                Les années d&apos;avant
+              </h2>
+              {/* The model's "à partir de" price over the years, all sources
+                  merged into this one sheet. */}
+              {priceHistory.length > 1 && (
+                <More title='Évolution du prix neuf'>
+                  <p className='text-xs text-ink-500'>
+                    Prix « à partir de » de la {fullName} neuve
+                    {priceSources.length > 0
+                      ? ` · sources : ${priceSources.join(', ')}`
+                      : ''}
+                  </p>
+                  <div className='mt-3 max-w-3xl'>
+                    <PriceHistoryChart
+                      points={priceHistory}
+                      ongoing={model.isAvailable}
+                    />
+                  </div>
+                </More>
+              )}
+              {older.length > 0 && (
+                <More
+                  title={`Anciennes versions (${older.length})`}
+                  // Coming from the ad of a car of that time.
+                  open={older.some((version) => version.id === searchParams.v)}
+                >
+                  <NewCarVersions
+                    title='Plus vendues neuves'
+                    versions={older}
+                    initialVersionId={searchParams.v}
+                  />
+                </More>
+              )}
+            </section>
+          )}
         </div>
       </section>
     </div>

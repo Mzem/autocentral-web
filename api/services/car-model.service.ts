@@ -11,8 +11,6 @@ export interface CarModel {
   vmax?: number
   acceleration?: string
   cv?: number
-  pbs?: string
-  note?: number
   nbCylinder?: number
   urban?: number
   highway?: number
@@ -26,6 +24,8 @@ export interface CarModel {
   torqueStage1?: number
   torqueStage2?: number
   urlSource?: string
+  /** Its page among the buying guides ("renault/clio"). */
+  guidePath?: string
 }
 
 interface Engine {

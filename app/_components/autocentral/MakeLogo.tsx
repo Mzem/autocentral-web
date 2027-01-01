@@ -1,6 +1,9 @@
 import { fromNameToId } from '../../helpers'
 import { makesWithLogos } from '../../types'
 
+/** Filled shapes: as a white silhouette, they are only a blob. */
+const ON_WHITE = ['abarth', 'alpina', 'bmw', 'lancia']
+
 /** White logo of a make, or its name when we don't have the logo. */
 export default function MakeLogo({
   make,
@@ -16,9 +19,10 @@ export default function MakeLogo({
     <img
       src={`/car-makes/${id}.svg`}
       alt={make}
-      // The BMW roundel is an unreadable blob once turned into a silhouette.
       className={`w-auto object-contain ${className} ${
-        id === 'bmw' ? 'rounded-full bg-white p-px' : 'brightness-0 invert'
+        ON_WHITE.includes(id)
+          ? 'rounded-full bg-white p-px'
+          : 'brightness-0 invert'
       }`}
     />
   )

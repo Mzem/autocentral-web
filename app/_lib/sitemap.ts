@@ -1,4 +1,5 @@
 import type { SitemapData } from '../../api/services/sitemap.service'
+import { guideHref } from './guide'
 import { occasionHref } from './occasion'
 import { AC_URL, NOINDEX_MERCHANT_IDS } from './site'
 
@@ -23,7 +24,7 @@ const escapeXml = (s: string): string =>
 
 /**
  * sitemap.xml of autocentral.tn: the fixed pages, then the used cars by
- * make, model and region, the new cars, the professional sellers and the recent
+ * make, model and region, the buying guides, the new cars, the professional sellers and the recent
  * ads. `lastmod` only where a real date is
  * known: Google ignores it on a site where it is made up.
  */
@@ -36,6 +37,7 @@ export function buildSitemap(data: SitemapData): string {
       path: occasionHref(p.path),
       date: p.date
     })),
+    ...(data.guidePaths ?? []).map((path) => ({ path: guideHref(path) })),
     ...makeIds.map((id) => ({ path: `/neuf/${e(id)}` })),
     ...data.newModels.map((m) => ({
       path: `/neuf/${e(m.makeId)}/${e(m.slug)}`

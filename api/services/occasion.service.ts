@@ -39,6 +39,16 @@ export interface OccasionPage {
   makes: OccasionLink[]
   models: OccasionLink[]
   regions: OccasionLink[]
+  /** Buying guide of the model, or of the make. */
+  guidePath?: string
+  /** The same model, sold new today. */
+  newModel?: {
+    makeId: string
+    slug: string
+    name: string
+    image?: string
+    minPrice?: number
+  }
   posts: CarPostListItem[]
 }
 

@@ -1,5 +1,6 @@
 import { apiGet } from '../apiClient'
 import { ApiError } from '../httpClient'
+import type { CarPostListItem } from './car-posts.service'
 
 /** New-car catalogue ("prix du neuf"), from automobile.tn + price history. */
 export interface NewCarMake {
@@ -58,9 +59,25 @@ export interface NewCarVersion {
   prices: NewCarPricePoint[]
 }
 
+/** Used cars of a make or a model, summed up. */
+export interface UsedSummary {
+  /** Path of its page under /occasion. */
+  path: string
+  name: string
+  count: number
+  isIndexable: boolean
+  medianPrice?: number
+  lowPrice?: number
+  highPrice?: number
+  medianKm?: number
+}
+
 export interface NewCarMakeDetail {
   make: NewCarMake
   models: NewCarModel[]
+  used?: UsedSummary
+  /** Its page among the buying guides. */
+  guidePath?: string
 }
 
 export interface NewCarModelDetail {
@@ -70,7 +87,19 @@ export interface NewCarModelDetail {
   /** "À partir de" price over time, every source merged. */
   priceHistory: NewCarPricePoint[]
   priceSources: string[]
-  nbUsedPosts: number
+  /** Used cars of the same model, and a few of their ads. */
+  used?: UsedSummary
+  usedPosts: CarPostListItem[]
+  /** Its page among the buying guides ("renault/clio"). */
+  guidePath?: string
+}
+
+/** Makes the catalogue holds twice: the old address leads to the right one. */
+export const MERGED_NEW_MAKES: Record<string, string> = {
+  'baic-yx': 'baic',
+  'mg-motors': 'mg',
+  mitsubishi1: 'mitsubishi',
+  mitsubishi2: 'mitsubishi'
 }
 
 /**

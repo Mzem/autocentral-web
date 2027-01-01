@@ -27,6 +27,16 @@ const ARABIC: Record<string, string> = {
   Motorisation: 'المحرك',
   // Prices of a model
   'La moitié entre': 'نصف الإعلانات بين',
+  // Buying guides
+  "Guide d'achat": 'دليل الشراء',
+  Fiable: 'موثوق',
+  Correct: 'مقبول',
+  Attention: 'انتبه',
+  'À éviter': 'تجنّبه',
+  'En occasion': 'مستعملة',
+  Neuve: 'جديدة',
+  Vignette: 'معلوم الجولان',
+  Carburant: 'الوقود',
   // Makes that are also words
   Alpine: 'ألبين',
   Dodge: 'دودج',

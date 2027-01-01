@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import {
   getNewCarMakes,
   makeLogo
 } from '../../../api/services/new-cars.service'
 import { localCarMakeLogoIds } from '../../_lib/carMakeLogos'
 import { DiscontinuedBadge } from '../../_components/new-cars/NewCarBadges'
+import MakeTile from '../../_components/guides/MakeTile'
 import { acPageMetadata } from '../../_lib/site-metadata'
 import { dotNumber } from '../../helpers'
 
@@ -46,44 +46,24 @@ export default async function NewCarsBrandsPage() {
               const logo = makeLogo(make, localLogos)
               return (
                 <li key={make.id}>
-                  <Link
+                  <MakeTile
                     href={`/neuf/${make.id}`}
-                    className='group flex h-full flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center text-ink-950 ring-1 ring-white/10 transition-all hover:-translate-y-0.5 hover:ring-2 hover:ring-brand-500'
+                    name={make.name}
+                    logo={logo}
                   >
-                    <span className='flex h-12 w-full items-center justify-center lg:h-14'>
-                      {logo ? (
-                        <img
-                          src={logo}
-                          alt=''
-                          loading='lazy'
-                          className='max-h-full max-w-[80%] object-contain'
-                        />
-                      ) : (
-                        <span className='text-lg font-black tracking-tight text-ink-400'>
-                          {make.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
-                    </span>
-                    <span className='text-xs font-bold leading-tight lg:text-sm'>
-                      {make.name}
-                    </span>
                     {make.isAvailable ? (
                       <span className='text-[0.7rem] leading-tight text-ink-500'>
                         {make.nbModels} modèle{make.nbModels > 1 ? 's' : ''}
-                        {make.minPrice
-                          ? ` · dès ${dotNumber(make.minPrice)} DT`
-                          : ''}
-                        {make.nbDiscontinued > 0 && (
+                        {make.minPrice && (
                           <span className='block'>
-                            + {make.nbDiscontinued} ancien
-                            {make.nbDiscontinued > 1 ? 's' : ''}
+                            dès {dotNumber(make.minPrice)} DT
                           </span>
                         )}
                       </span>
                     ) : (
                       <DiscontinuedBadge tone='light' />
                     )}
-                  </Link>
+                  </MakeTile>
                 </li>
               )
             })}

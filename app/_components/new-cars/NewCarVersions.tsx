@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faArrowUpRightFromSquare,
@@ -38,20 +38,22 @@ function keySpecs(version: NewCarVersion): string[] {
 }
 
 /**
- * Versions of a model: a list to pick one (price, availability), then the
+ * Versions of a model (on sale, or older ones): a list to pick one (price, availability), then the
  * picked version's key specs, price history and full spec sheet. The version
  * can be preselected with ?v=<id> (link from a used listing).
  */
 export default function NewCarVersions({
+  title,
   versions,
   initialVersionId
 }: {
+  title: string
   versions: NewCarVersion[]
   initialVersionId?: string
 }) {
-  const [selectedId, setSelectedId] = useState(
-    versions.find((v) => v.id === initialVersionId)?.id ?? versions[0]?.id
-  )
+  const linkedId = versions.find((v) => v.id === initialVersionId)?.id
+  const detail = useRef<HTMLDivElement>(null)
+  const [selectedId, setSelectedId] = useState(linkedId ?? versions[0]?.id)
   const [showAllSpecs, setShowAllSpecs] = useState(false)
   const selected = useMemo(
     () => versions.find((v) => v.id === selectedId),
@@ -60,15 +62,11 @@ export default function NewCarVersions({
 
   // Coming from a listing: bring the matched version into view.
   useEffect(() => {
-    if (initialVersionId)
-      document
-        .getElementById('version-detail')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [initialVersionId])
+    if (linkedId)
+      detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [linkedId])
 
   if (!selected) return null
-  const onSale = versions.filter((v) => v.isAvailable)
-  const past = versions.filter((v) => !v.isAvailable)
 
   const VersionButton = ({ version }: { version: NewCarVersion }) => {
     const active = version.id === selectedId
@@ -117,44 +115,19 @@ export default function NewCarVersions({
   return (
     <div className='grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'>
       <div>
-        {onSale.length > 0 && (
-          <>
-            <h2 className='text-lg font-extrabold tracking-tight'>
-              Versions en vente ({onSale.length})
-            </h2>
-            <ul className='mt-3 flex flex-col gap-2'>
-              {onSale.map((version) => (
-                <li key={version.id}>
-                  <VersionButton version={version} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {past.length > 0 && (
-          <>
-            <h3
-              className={`flex items-center gap-2 text-lg font-extrabold tracking-tight ${
-                onSale.length > 0 ? 'mt-8' : ''
-              }`}
-            >
-              Anciennes versions ({past.length})
-            </h3>
-            <p className='mt-1 text-xs text-ink-500'>
-              Plus vendues neuves : derniers prix connus et historique.
-            </p>
-            <ul className='mt-3 flex flex-col gap-2'>
-              {past.map((version) => (
-                <li key={version.id}>
-                  <VersionButton version={version} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <h2 className='text-lg font-extrabold tracking-tight'>
+          {title} ({versions.length})
+        </h2>
+        <ul className='mt-3 flex flex-col gap-2'>
+          {versions.map((version) => (
+            <li key={version.id}>
+              <VersionButton version={version} />
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <div id='version-detail' className='scroll-mt-24'>
+      <div ref={detail} className='scroll-mt-24'>
         <div className='flex flex-col gap-4 sm:flex-row sm:items-start'>
           {selected.image && (
             <img
@@ -264,7 +237,7 @@ export default function NewCarVersions({
             href={selected.url}
             target='_blank'
             rel='noopener noreferrer'
-            className='mt-6 inline-flex items-center gap-1.5 text-xs text-ink-500 hover:text-ink-800'
+            className='mt-6 flex w-fit items-center gap-1.5 text-xs text-ink-500 hover:text-ink-800'
           >
             Source : automobile.tn
             <FontAwesomeIcon

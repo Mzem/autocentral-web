@@ -4,6 +4,8 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import {
   faCalendarDays,
+  faBookOpen,
+  faCheck,
   faChevronDown,
   faClock,
   faGasPump,
@@ -27,6 +29,8 @@ import Label from '../Label'
 import EstimateButton from '../car-posts/EstimateButton'
 import { fuelLabel } from '../../types'
 import { Linkify } from '../../Linkify'
+import { guideHref } from '../../_lib/guide'
+import LinkCard from '../guides/LinkCard'
 import { AC_URL, TC_MERCHANT_ID, isPartnerSeller } from '../../_lib/site'
 import { track } from '../../_lib/track'
 import { fetchCarPostDetail } from '../../_lib/useMerchantKey'
@@ -101,12 +105,6 @@ function Content({ post }: { post: CarPost }) {
   const regionVal = post.region?.name || null
 
   const eng = post.carEngine
-  const consumption =
-    eng && eng.urban && eng.highway
-      ? `${
-          Math.ceil((0.37 * eng.urban + 0.63 * eng.highway) * 10) / 10
-        } L/100km`
-      : null
   const hasSpecs = !!(
     yearVal ||
     kmVal ||
@@ -340,21 +338,6 @@ function Content({ post }: { post: CarPost }) {
                   {ficheRow('Carburant', eng.fuel ? fuelLabel(eng.fuel) : null)}
                   {ficheRow('Puissance', eng.hp ? `${eng.hp} ch` : null)}
                   {ficheRow('Couple', eng.torque ? `${eng.torque} Nm` : null)}
-                  {ficheRow(
-                    '0–100 km/h',
-                    eng.acceleration ? `${eng.acceleration} s` : null
-                  )}
-                  {ficheRow(
-                    'Vitesse max',
-                    eng.vmax ? `${eng.vmax} km/h` : null
-                  )}
-                  {ficheRow('Consommation', consumption)}
-                  {ficheRow('Fiabilité', eng.note ? `${eng.note}/10` : null)}
-                  {eng.pbs && (
-                    <p className='pt-1 text-xs leading-relaxed text-white/55'>
-                      {eng.pbs}
-                    </p>
-                  )}
                 </dl>
               )}
             </div>
@@ -381,6 +364,47 @@ function Content({ post }: { post: CarPost }) {
               </span>
             ))}
           </p>
+        </>
+      )
+    })
+  }
+
+  // What to look at on this engine. No verdict here: the ad is someone's car,
+  // the opinion and its sources are in the guide.
+  const checks = post.reliability?.checks ?? []
+  if (!isTunisianCars && !post.isExpired && post.guidePath) {
+    bands.push({
+      key: 'guide',
+      dark: false,
+      node: (
+        <>
+          {checks.length > 0 && (
+            <div className='mb-4'>
+              <h2 className='text-base font-extrabold'>
+                À vérifier avant d&apos;acheter
+              </h2>
+              <ul className='mt-2 flex flex-col gap-1.5'>
+                {checks.map((check) => (
+                  <li key={check} className='flex gap-2 text-sm leading-snug'>
+                    <FontAwesomeIcon
+                      icon={faCheck}
+                      className='mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500'
+                    />
+                    {check}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <LinkCard
+            href={guideHref(post.guidePath)}
+            icon={faBookOpen}
+            title={`Guide d'achat ${[post.make, post.model]
+              .filter(Boolean)
+              .join(' ')}`}
+          >
+            Quel moteur choisir, la vignette, les prix
+          </LinkCard>
         </>
       )
     })
