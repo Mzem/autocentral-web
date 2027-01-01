@@ -11,6 +11,9 @@ import '../_lib/fontawesome'
  * down / timing out) shows this inside the site's header and footer, instead
  * of a bare 500. "Réessayer" re-runs the server render (router.refresh) and
  * then resets the boundary.
+ *
+ * An error without `digest` comes from the browser, not from the server: the
+ * site is up, only this display broke. Reloading the page is the sure way out.
  */
 export default function ServiceUnavailable({
   error,
@@ -24,13 +27,28 @@ export default function ServiceUnavailable({
 
   useEffect(() => {
     console.error('Page render error', error.digest ?? error.message)
+    // Counted in Google Analytics: nothing on the server tells about these.
+    const { gtag } = window as unknown as {
+      gtag?: (...args: unknown[]) => void
+    }
+    gtag?.('event', 'exception', {
+      description: error.digest
+        ? 'server'
+        : `browser: ${error.message}`.slice(0, 100),
+      fatal: true
+    })
   }, [error])
 
-  const retry = () =>
+  const retry = () => {
+    if (!error.digest) {
+      window.location.reload()
+      return
+    }
     startTransition(() => {
       router.refresh()
       reset()
     })
+  }
 
   return (
     <div className='mx-auto flex min-h-[70vh] w-[92%] max-w-md flex-col items-center justify-center py-24 text-center text-white'>
@@ -40,11 +58,14 @@ export default function ServiceUnavailable({
         className='h-24 text-white/25'
       />
       <p className='mt-6 text-xl font-bold lg:text-2xl'>
-        Service momentanément indisponible
+        {error.digest
+          ? 'Service momentanément indisponible'
+          : 'Un problème d’affichage est survenu'}
       </p>
       <p className='mt-2 text-sm text-white/55'>
-        Nous n&apos;arrivons pas à charger cette page pour le moment. Réessayez
-        dans quelques instants.
+        {error.digest
+          ? 'Nous n’arrivons pas à charger cette page pour le moment. Réessayez dans quelques instants.'
+          : 'Rechargez la page pour continuer.'}
       </p>
       <button
         type='button'

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGears, faStore, faTags } from '@fortawesome/free-solid-svg-icons'
 import { acNavLinks } from '../../_lib/nav'
+import Label from '../Label'
 import InstallAppButton from '../tunisiancars/InstallAppButton'
 
 /**
@@ -47,7 +48,7 @@ export default function AcFooter({
                 className='inline-flex items-center gap-1.5 transition-colors hover:text-white'
               >
                 <FontAwesomeIcon icon={link.icon} className='h-3 w-3' />
-                {link.label}
+                <Label>{link.label}</Label>
               </Link>
             ))}
             <Link
@@ -62,7 +63,7 @@ export default function AcFooter({
               className='inline-flex items-center gap-1.5 transition-colors hover:text-white'
             >
               <FontAwesomeIcon icon={faStore} className='h-3 w-3' />
-              Vendeurs
+              <Label>Vendeurs</Label>
             </Link>
             <Link
               href='/fiche-technique'

@@ -30,13 +30,14 @@ import {
 } from '../../../api/services/car-posts.service'
 import { dotNumber } from '../../helpers'
 import { Fuel, fuelLabel } from '../../types'
+import Label from '../Label'
 import RangeSlider from '../RangeSlider'
 import FeaturedCarPosts from './FeaturedCarPosts'
 import CarPostCard from './CarPostCard'
 
 // Realistic slider bounds per criterion; a value at the bound = "no filter".
 const YEAR_MIN = 1960
-const YEAR_MAX = 2026
+const YEAR_MAX = new Date().getFullYear()
 const KM_MAX = 400000
 const PRICE_MAX = 500000
 const CV_MIN = 2
@@ -103,7 +104,7 @@ function Segmented<T extends string>({
             value === o.value ? 'bg-brand-600 text-white' : tone.segmentedIdle
           }`}
         >
-          {o.label}
+          <Label>{o.label}</Label>
         </button>
       ))}
     </div>
@@ -121,7 +122,7 @@ function SectionLabel({
   tone
 }: {
   icon: IconDefinition
-  children: React.ReactNode
+  children: string
   tone: Tone
 }) {
   return (
@@ -131,7 +132,7 @@ function SectionLabel({
       <span className='inline-flex h-5 w-5 items-center justify-center rounded-md bg-brand-500/20 text-brand-500'>
         <FontAwesomeIcon icon={icon} className='h-3 w-3' />
       </span>
-      {children}
+      <Label>{children}</Label>
     </p>
   )
 }
@@ -261,7 +262,7 @@ export default function CarPostsFeed({
     if (page === 1) setRefreshing(true)
     const filters = { ...stateToFilters(page), broaden: broadenArg }
     const relevance = !!filters.q && filters.q.trim().length > 0
-    const url = '/api/car-posts/' + generateCarPostsQueryParams(filters)
+    const url = '/api/car-posts' + generateCarPostsQueryParams(filters)
     fetch(url, { cache: 'no-store' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -440,7 +441,7 @@ export default function CarPostsFeed({
                           icon={fuelIcon(f)}
                           className='h-3 w-3'
                         />
-                        {fuelLabel(f)}
+                        <Label>{fuelLabel(f)}</Label>
                       </button>
                     )
                   })}
@@ -495,7 +496,7 @@ export default function CarPostsFeed({
                     }`}
                   >
                     <FontAwesomeIcon icon={faStar} className='h-3 w-3' />
-                    Première main
+                    <Label>Première main</Label>
                   </button>
                 </div>
               </div>

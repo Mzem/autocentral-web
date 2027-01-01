@@ -143,7 +143,7 @@ export default function EstimateTool({
         maxYear: Number(p.year) + 4,
         includeRemoved: true
       })
-      const res = await fetch('/api/car-posts/' + qp)
+      const res = await fetch('/api/car-posts' + qp)
       const posts: CarPostListItem[] = await res.json()
       setSimilar(
         // Up to 10 comparables (the page holds 20 results), the ads no longer
@@ -250,7 +250,7 @@ export default function EstimateTool({
             >
               <option value=''>- Choisir -</option>
               {makes.map((m) => (
-                <option key={m} value={m}>
+                <option key={m} value={m} translate='no'>
                   {m}
                 </option>
               ))}
@@ -266,7 +266,7 @@ export default function EstimateTool({
             >
               <option value=''>- Choisir -</option>
               {models.map((m) => (
-                <option key={m} value={m}>
+                <option key={m} value={m} translate='no'>
                   {m}
                 </option>
               ))}
@@ -282,9 +282,9 @@ export default function EstimateTool({
               onChange={(e) => setFuel(e.target.value)}
               className={inputCls}
             >
-              <option value=''>Indifférent</option>
+              <option value=''>Peu importe</option>
               {fuels.map((f) => (
-                <option key={f} value={f}>
+                <option key={f} value={f} translate='no'>
                   {fuelLabel(f)}
                 </option>
               ))}
@@ -297,9 +297,9 @@ export default function EstimateTool({
               onChange={(e) => setGearbox(e.target.value)}
               className={inputCls}
             >
-              <option value=''>Indifférent</option>
-              <option value='Automatique'>Automatique</option>
-              <option value='Manuelle'>Manuelle</option>
+              <option value=''>Peu importe</option>
+              <option value='Automatique'>Boîte automatique</option>
+              <option value='Manuelle'>Boîte manuelle</option>
             </select>
           </label>
         </div>

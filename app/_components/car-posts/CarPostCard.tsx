@@ -23,6 +23,7 @@ import AdminCarControls from '../tunisiancars/AdminCarControls'
 import CallButton from '../tunisiancars/CallButton'
 import WhatsAppButton from '../tunisiancars/WhatsAppButton'
 import CarImage, { RemovedBadge, SoldBadge } from './CarImage'
+import Label from '../Label'
 import EstimateButton from './EstimateButton'
 
 /**
@@ -178,9 +179,9 @@ export default function CarPostCard({
           )}
         </div>
         <div className='mt-0.5 flex flex-wrap items-center gap-x-1 text-[0.68rem] text-white/85 lg:text-xs'>
-          {spec(faGasPump, fuelLabel(post.fuel))}
+          {spec(faGasPump, post.fuel && <Label>{fuelLabel(post.fuel)}</Label>)}
           {spec(faBolt, post.cv ? `${post.cv} cv` : null)}
-          {spec(faGears, post.gearbox)}
+          {spec(faGears, post.gearbox && <Label>{post.gearbox}</Label>)}
         </div>
         {(post.publishedAtText || region) && (
           <div className='mt-1.5 flex items-center gap-1 text-[0.6rem] text-white/55'>

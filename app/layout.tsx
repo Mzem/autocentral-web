@@ -1,4 +1,5 @@
 import { Manrope, Sora } from 'next/font/google'
+import { installTranslateGuard } from './_lib/translate-guard'
 import './_styles/globals.css'
 
 // Body / UI - clean geometric sans (premium, highly legible).
@@ -33,6 +34,10 @@ export default function RootLayout({
   return (
     <html lang='fr' className={`${sans.variable} ${display.variable}`}>
       <head>
+        {/* First: must be in place before React and the browser's translation. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: `(${installTranslateGuard})()` }}
+        />
         <meta name='theme-color' content='#000000' />
 
         {/* Refuse forced/auto dark modes (Android Chrome "Auto Dark Theme",

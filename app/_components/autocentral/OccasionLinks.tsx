@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { OccasionLink } from '../../../api/services/occasion.service'
 import { occasionHref } from '../../_lib/occasion'
 import { dotNumber } from '../../helpers'
+import Label from '../Label'
 
 /** Titled list of links to "used cars" pages; nothing when it is empty. */
 export default function OccasionLinks({
@@ -30,7 +31,7 @@ export default function OccasionLinks({
               prefetch={false}
               className='inline-flex items-center gap-1.5 rounded-full bg-ink-100 px-3.5 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-ink-200'
             >
-              {label(link)}
+              <Label>{label(link)}</Label>
               {showCount && (
                 <span className='text-xs font-medium text-ink-500'>
                   {dotNumber(link.count)}

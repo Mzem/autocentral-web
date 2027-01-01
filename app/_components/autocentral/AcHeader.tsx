@@ -7,6 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import '../../_lib/fontawesome'
 import { acNavLinks } from '../../_lib/nav'
 import { visiblePath } from '../../_lib/site'
+import Label from '../Label'
 
 /**
  * Header of autocentral.tn: the logo and its entries (search engine, price
@@ -70,8 +71,12 @@ export default function AcHeader({
               }`}
             >
               <FontAwesomeIcon icon={link.icon} className='h-3.5 w-3.5' />
-              <span className='md:hidden'>{link.short ?? link.label}</span>
-              <span className='hidden md:inline'>{link.label}</span>
+              <span className='md:hidden'>
+                <Label>{link.short ?? link.label}</Label>
+              </span>
+              <span className='hidden md:inline'>
+                <Label>{link.label}</Label>
+              </span>
             </Link>
           ))}
         </nav>

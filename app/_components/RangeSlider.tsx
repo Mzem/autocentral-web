@@ -2,6 +2,7 @@
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import Label from './Label'
 
 /**
  * Dual-thumb range slider (min + max) with a filled active track. Both thumbs
@@ -53,7 +54,7 @@ export default function RangeSlider({
               className='h-3.5 w-3.5 text-brand-500'
             />
           )}
-          {label}
+          <Label>{label}</Label>
         </span>
         <span
           className={`font-medium ${light ? 'text-ink-500' : 'text-white/70'}`}

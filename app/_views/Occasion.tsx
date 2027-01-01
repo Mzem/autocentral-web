@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import type { OccasionPage } from '../../api/services/occasion.service'
+import Label from '../_components/Label'
 import OccasionLinks from '../_components/autocentral/OccasionLinks'
 import CarPostCard from '../_components/car-posts/CarPostCard'
 import {
@@ -20,7 +21,9 @@ import { dotNumber } from '../helpers'
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className='rounded-xl bg-ink-50 px-4 py-3 ring-1 ring-ink-100'>
-      <dt className='text-xs text-ink-500'>{label}</dt>
+      <dt className='text-xs text-ink-500'>
+        <Label>{label}</Label>
+      </dt>
       <dd className='mt-0.5 text-base font-extrabold lg:text-lg'>{value}</dd>
     </div>
   )
@@ -115,11 +118,13 @@ export default function Occasion({
         >
           {breadcrumb.map(({ name, path }, index) =>
             index === breadcrumb.length - 1 ? (
-              <span key={path}>{name}</span>
+              <span key={path}>
+                <Label>{name}</Label>
+              </span>
             ) : (
               <span key={path} className='inline-flex gap-x-1.5'>
                 <Link href={occasionHref(path)} className='hover:underline'>
-                  {name}
+                  <Label>{name}</Label>
                 </Link>
                 <span aria-hidden='true'>›</span>
               </span>

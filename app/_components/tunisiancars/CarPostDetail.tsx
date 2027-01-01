@@ -23,6 +23,7 @@ import Link from 'next/link'
 import { sharpImage } from '../../../api/services/new-cars.service'
 import { CarPost } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
+import Label from '../Label'
 import EstimateButton from '../car-posts/EstimateButton'
 import { fuelLabel } from '../../types'
 import { Linkify } from '../../Linkify'
@@ -145,9 +146,11 @@ function Content({ post }: { post: CarPost }) {
         <FontAwesomeIcon icon={icon} className='h-4 w-4 shrink-0 text-white' />
         <div className='min-w-0'>
           <dt className='text-[0.6rem] font-medium uppercase tracking-wide text-white/45'>
-            {label}
+            <Label>{label}</Label>
           </dt>
-          <dd className='truncate text-sm font-semibold'>{value}</dd>
+          <dd className='truncate text-sm font-semibold'>
+            <Label>{value}</Label>
+          </dd>
         </div>
       </div>
     ) : null
@@ -269,7 +272,7 @@ function Content({ post }: { post: CarPost }) {
               className='mt-4 inline-flex items-center gap-2 rounded-lg border border-ink-200 px-3.5 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50'
             >
               <FontAwesomeIcon icon={faShareNodes} className='h-3.5 w-3.5' />
-              Partager
+              <Label>Partager</Label>
             </button>
           </div>
         </>

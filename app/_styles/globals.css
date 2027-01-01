@@ -326,3 +326,12 @@ input[type='text']:focus {
     transform: rotate(360deg);
   }
 }
+
+/* Page translated to Arabic by the browser: the text of a `Label` is now in a
+   <font>, that our own translation replaces. */
+html[lang|='ar'] [data-ar]:has(> font) > font {
+  display: none;
+}
+html[lang|='ar'] [data-ar]:has(> font)::after {
+  content: attr(data-ar);
+}
