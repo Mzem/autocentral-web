@@ -24,6 +24,7 @@ import {
   type EstimateParams
 } from '../../_lib/estimate'
 import { AC_URL } from '../../_lib/site'
+import MakeOptions from '../MakeOptions'
 import CarPostCard from './CarPostCard'
 
 /** A listing's make / model in the select's own spelling when it has one
@@ -249,11 +250,9 @@ export default function EstimateTool({
               className={inputCls}
             >
               <option value=''>- Choisir -</option>
-              {makes.map((m) => (
-                <option key={m} value={m} translate='no'>
-                  {m}
-                </option>
-              ))}
+              <MakeOptions
+                makes={makes.map((name) => ({ value: name, name }))}
+              />
             </select>
           </label>
           <label className='block'>

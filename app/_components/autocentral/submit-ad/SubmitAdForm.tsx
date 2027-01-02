@@ -12,6 +12,7 @@ import { estimationPath } from '../../../_lib/estimate'
 import { lightPhoto } from '../../../_lib/lightPhoto'
 import { MAX_AD_PHOTOS, TRAP_FIELD } from '../../../_lib/submittedAd'
 import { Fuel, fuelLabel, regionsSelect } from '../../../types'
+import MakeOptions from '../../MakeOptions'
 import ImagesEditor from '../../tunisiancars/ImagesEditor'
 import WhyPostHere from './WhyPostHere'
 
@@ -237,11 +238,9 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             className={inputCls}
           >
             {empty}
-            {makes.map((make) => (
-              <option key={make.id} value={make.id}>
-                {make.name}
-              </option>
-            ))}
+            <MakeOptions
+              makes={makes.map(({ id, name }) => ({ value: id, name }))}
+            />
           </select>
         </Field>
         <Field label='Modèle *'>
