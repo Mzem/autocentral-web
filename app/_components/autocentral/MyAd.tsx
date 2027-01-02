@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { AD_TOKEN_HEADER, STATE_LABELS, type OwnerAd } from '../../_lib/ownerAd'
 import { dotNumber } from '../../helpers'
+import { getMerchantKey } from '../../_lib/useMerchantKey'
 
 const inputCls =
   'mt-1 w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500 sm:text-sm'
@@ -75,9 +76,12 @@ export default function MyAd() {
     setIsBusy(true)
     setError('')
     setNotice('')
+    // The admin is not notified of their own changes.
+    const authKey = getMerchantKey()
     const res = await fetch('/api/my-ad', {
       method,
       headers: {
+        ...(authKey ? { 'x-auth-key': authKey } : {}),
         [AD_TOKEN_HEADER]: token,
         'Content-Type': 'application/json'
       },

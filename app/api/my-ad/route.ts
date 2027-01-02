@@ -9,6 +9,12 @@ const tokenOf = (req: NextRequest) => ({
   [AD_TOKEN_HEADER]: req.headers.get(AD_TOKEN_HEADER) ?? ''
 })
 
+/** With the key of the admin if they are logged in: no notification then. */
+const headersOf = (req: NextRequest) => {
+  const authKey = req.headers.get('x-auth-key')
+  return { ...tokenOf(req), ...(authKey ? { 'x-auth-key': authKey } : {}) }
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { content } = await apiGet<OwnerAd>(
@@ -27,7 +33,7 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const { price, km, description, isSold } = await req.json()
-    await apiPatch('my-ad', { price, km, description, isSold }, tokenOf(req))
+    await apiPatch('my-ad', { price, km, description, isSold }, headersOf(req))
     revalidateSellers()
     return new Response(null, { status: 204 })
   } catch (e) {
@@ -37,7 +43,7 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await apiDelete('my-ad', undefined, undefined, tokenOf(req))
+    await apiDelete('my-ad', undefined, undefined, headersOf(req))
     revalidateSellers()
     return new Response(null, { status: 204 })
   } catch (e) {
