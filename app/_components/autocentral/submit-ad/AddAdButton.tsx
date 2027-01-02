@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
@@ -13,7 +13,14 @@ const SubmitAdForm = dynamic(() => import('./SubmitAdForm'), {
 })
 
 /** "+ Ajouter une annonce": opens the form over the page. */
-export default function AddAdButton({ className }: { className: string }) {
+export default function AddAdButton({
+  className,
+  children = 'Ajouter une annonce'
+}: {
+  className: string
+  /** Shorter text where there is little room. */
+  children?: ReactNode
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const close = () => setIsOpen(false)
 
@@ -31,10 +38,11 @@ export default function AddAdButton({ className }: { className: string }) {
       <button
         type='button'
         onClick={() => setIsOpen(true)}
+        aria-label='Ajouter une annonce'
         className={className}
       >
         <FontAwesomeIcon icon={faPlus} className='h-4 w-4' />
-        Ajouter une annonce
+        {children}
       </button>
       {/* A click outside does not close it: the form would be lost. */}
       {isOpen &&

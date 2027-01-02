@@ -2,15 +2,16 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
+import { faCalculator, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import type {
   CarModelsByMake,
   Engine,
   ModelListItem
 } from '../../../../api/services/car-model.service'
+import { estimationPath } from '../../../_lib/estimate'
 import { lightPhoto } from '../../../_lib/lightPhoto'
 import { MAX_AD_PHOTOS, TRAP_FIELD } from '../../../_lib/submittedAd'
-import { Color, Fuel, fuelLabel, regionsSelect } from '../../../types'
+import { Fuel, fuelLabel, regionsSelect } from '../../../types'
 import ImagesEditor from '../../tunisiancars/ImagesEditor'
 import WhyPostHere from './WhyPostHere'
 
@@ -84,7 +85,6 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
     km: '',
     price: '',
     cv: '',
-    color: '',
     regionId: '',
     phone: '',
     description: '',
@@ -159,7 +159,6 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
       price: digits(form.price),
       fuel: form.fuel,
       gearbox: form.gearbox,
-      color: form.color,
       cv: form.cv,
       regionId: form.regionId,
       phone,
@@ -341,8 +340,9 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             </select>
           </Field>
         )}
-        <Field label='Puissance fiscale (CV)'>
+        <Field label='Puissance fiscale (CV) *'>
           <input
+            required
             type='number'
             inputMode='numeric'
             min={2}
@@ -352,7 +352,8 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             className={inputCls}
           />
         </Field>
-        <Field label='Kilométrage *'>
+        {/* A full row when nothing is left to go next to it. */}
+        <Field label='Kilométrage *' wide={asksFuel}>
           <input
             required
             inputMode='numeric'
@@ -363,29 +364,39 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             className={inputCls}
           />
         </Field>
-        <Field label='Prix (DT) *'>
-          <input
-            required
-            inputMode='numeric'
-            maxLength={10}
-            placeholder='45 000'
-            value={form.price}
-            onChange={(e) => set({ price: e.target.value })}
-            className={inputCls}
-          />
-        </Field>
-        <Field label='Couleur'>
-          <select
-            value={form.color}
-            onChange={(e) => set({ color: e.target.value })}
-            className={inputCls}
+        <div className='col-span-2 flex items-end gap-2'>
+          <div className='flex-1'>
+            <Field label='Prix (DT) *'>
+              <input
+                required
+                inputMode='numeric'
+                maxLength={10}
+                placeholder='45 000'
+                value={form.price}
+                onChange={(e) => set({ price: e.target.value })}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+          {/* New tab: the form stays as it is. */}
+          <a
+            href={estimationPath({
+              make: makes.find((make) => make.id === makeId)?.name,
+              model: isOtherModel ? form.otherModel : form.modelName,
+              year: form.year,
+              km: digits(form.km),
+              cv: form.cv,
+              fuel: form.fuel,
+              gearbox: form.gearbox
+            })}
+            target='_blank'
+            rel='noopener'
+            className='flex items-center gap-2 rounded-lg border border-brand-500 bg-brand-500 px-5 py-2.5 text-base font-bold text-white transition-colors hover:bg-brand-600 sm:text-sm'
           >
-            {empty}
-            {Object.values(Color).map((color) => (
-              <option key={color}>{color}</option>
-            ))}
-          </select>
-        </Field>
+            <FontAwesomeIcon icon={faCalculator} className='h-4 w-4' />
+            Estimer
+          </a>
+        </div>
         <Field label='Région *'>
           <select
             required
@@ -401,7 +412,7 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             ))}
           </select>
         </Field>
-        <Field label='Votre numéro WhatsApp *'>
+        <Field label='Numéro WhatsApp *'>
           <input
             required
             type='tel'

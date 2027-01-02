@@ -7,10 +7,11 @@ export async function GET(req: NextRequest) {
   const make = sp.get('make')
   const model = sp.get('model')
   const year = Number(sp.get('year'))
-  const km = Number(sp.get('km'))
+  // 0 km is a mileage too.
+  const km = Number(sp.get('km') || NaN)
   const cv = Number(sp.get('cv'))
 
-  if (!make || !model || !year || !km || !cv) {
+  if (!make || !model || !year || isNaN(km) || !cv) {
     return Response.json({ enough: false, sampleSize: 0 })
   }
 

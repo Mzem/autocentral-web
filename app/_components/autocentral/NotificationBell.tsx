@@ -49,12 +49,13 @@ const date = new Intl.DateTimeFormat('fr-FR', {
 export default function NotificationBell({
   onShown
 }: {
-  /** Tells the header whether it has to make room for the bell. */
-  onShown: (isShown: boolean) => void
+  /** Tells the header what to show; undefined until the API has answered. */
+  onShown: (isShown?: boolean) => void
 }) {
   const { key } = useMerchantKey()
   const path = usePathname()
   const [data, setData] = useState<Notifications | null>(null)
+  const [checkedKey, setCheckedKey] = useState<string | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [push, setPush] = useState<PushState>()
   const [isAsking, setIsAsking] = useState(false)
@@ -72,6 +73,7 @@ export default function NotificationBell({
     } catch {
       // Offline: what is shown stays.
     }
+    setCheckedKey(key)
   }, [key])
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export default function NotificationBell({
     return () => document.removeEventListener('keydown', onKey)
   }, [isOpen])
 
-  const isShown = !!key && !!data
+  const isShown = key === checkedKey || data ? !!key && !!data : undefined
   useEffect(() => onShown(isShown), [isShown, onShown])
 
   if (!key || !data) return null

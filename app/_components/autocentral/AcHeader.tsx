@@ -9,11 +9,12 @@ import { acNavLinks } from '../../_lib/nav'
 import { visiblePath } from '../../_lib/site'
 import Label from '../Label'
 import NotificationBell from './NotificationBell'
+import AddAdButton from './submit-ad/AddAdButton'
 
 /**
  * Header of autocentral.tn: the logo and its entries (search engine, price
- * estimate, auctions). No location / contact buttons - those belong to the
- * Tunisian Cars site.
+ * estimate, auctions), then the button to add an ad or, for the site admin, the
+ * bell. No location / contact buttons - those belong to the Tunisian Cars site.
  */
 export default function AcHeader({
   hasAuctions
@@ -22,7 +23,8 @@ export default function AcHeader({
   hasAuctions: boolean
 }) {
   const [isScrolled, setIsScrolled] = useState(false)
-  const [hasBell, setHasBell] = useState(false)
+  // Undefined: a seller is logged in, maybe the admin.
+  const [hasBell, setHasBell] = useState<boolean | undefined>(false)
   // Prerendered pages see the internal "/autocentral/…" path, the browser the
   // clean one: normalise so the active state hydrates identically.
   const path = visiblePath(usePathname())
@@ -46,30 +48,28 @@ export default function AcHeader({
       }`}
     >
       <header className='mx-auto flex h-14 w-[94%] items-center justify-between gap-2 lg:h-16 lg:w-[90%] xl:max-w-6xl'>
-        <Link href='/' aria-label='Accueil Autocentral' className='shrink-0'>
+        {/* The logo takes the room the menu leaves, its usual size at most. */}
+        <Link href='/' aria-label='Accueil Autocentral' className='min-w-0'>
           <img
             src='/autocentral/logo_wordmark.svg'
             alt='Autocentral'
-            className={`w-auto transition-opacity hover:opacity-80 ${
-              // On a phone, four entries and the bell of the admin leave it
-              // very little room.
-              hasBell
-                ? 'h-3 md:h-6 lg:h-7 [@media(max-width:349px)]:hidden'
-                : 'h-[22px] sm:h-6 lg:h-7 [@media(max-width:349px)]:h-[18px]'
+            className={`h-[22px] w-auto max-w-full object-contain object-left transition-opacity hover:opacity-80 sm:h-6 lg:h-7 ${
+              hasAuctions ? '[@media(max-width:349px)]:hidden' : ''
             }`}
           />
-          {hasBell && (
+          {/* Smallest phones: no room for the name next to four entries. */}
+          {hasAuctions && (
             <img
               src='/autocentral/favicon.svg'
               alt='Autocentral'
-              className='hidden h-5 w-auto [@media(max-width:349px)]:block'
+              className='hidden h-5 w-auto max-w-none [@media(max-width:349px)]:block'
             />
           )}
         </Link>
 
         <nav
           aria-label='Navigation principale'
-          className='flex items-center gap-0.5 sm:gap-1 md:gap-1.5'
+          className='flex shrink-0 items-center gap-0.5 sm:gap-1 md:gap-1.5'
         >
           {acNavLinks(hasAuctions).map((link) => (
             <Link
@@ -77,9 +77,8 @@ export default function AcHeader({
               href={link.href}
               aria-label={link.label}
               aria-current={isActive(link.href) ? 'page' : undefined}
-              // Phones: icon above a short label (three entries fit next to the
-              // logo down to 320px). From tablets up: icon + full label inline.
-              className={`flex flex-col items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[0.62rem] font-semibold leading-none tracking-wide transition-colors sm:px-2.5 md:flex-row md:gap-1.5 md:px-3 md:py-2 md:text-sm md:leading-normal ${
+              // Phones: icon above a short label. From tablets up: icon + full label inline.
+              className={`flex flex-col items-center gap-1 whitespace-nowrap rounded-lg px-1 py-1.5 text-[0.62rem] font-semibold leading-none tracking-wide transition-colors sm:px-2.5 md:flex-row md:gap-1.5 md:px-3 md:py-2 md:text-sm md:leading-normal ${
                 isActive(link.href)
                   ? 'bg-white/10 text-white'
                   : 'text-white/75 hover:bg-white/5 hover:text-white'
@@ -94,6 +93,16 @@ export default function AcHeader({
               </span>
             </Link>
           ))}
+          {!hasBell && (
+            <AddAdButton
+              className={`flex animate-call flex-col items-center gap-1 whitespace-nowrap rounded-lg bg-brand-500 px-2 py-1.5 text-[0.62rem] font-bold leading-none tracking-wide text-white transition-colors hover:bg-brand-600 motion-reduce:animate-none sm:px-2.5 md:ml-1.5 md:flex-row md:gap-1.5 md:px-3.5 md:py-2 md:text-sm md:leading-normal ${
+                hasBell === undefined ? 'invisible' : ''
+              }`}
+            >
+              <span className='xl:hidden'>Ajouter</span>
+              <span className='hidden xl:inline'>Ajouter une annonce</span>
+            </AddAdButton>
+          )}
           <NotificationBell onShown={setHasBell} />
         </nav>
       </header>

@@ -149,6 +149,11 @@ const config: Config = {
           '0 2px 6px rgba(16,24,40,0.10), 0 22px 48px rgba(16,24,40,0.16)'
       },
       keyframes: {
+        // Ring spreading around a button, to draw the eye.
+        call: {
+          '0%, 40%': { boxShadow: '0 0 0 0 rgb(var(--brand-500) / 0.65)' },
+          '80%, 100%': { boxShadow: '0 0 0 10px rgb(var(--brand-500) / 0)' }
+        },
         'fade-in-up': {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
@@ -189,6 +194,7 @@ const config: Config = {
         }
       },
       animation: {
+        call: 'call 2.4s ease-out infinite',
         'fade-in-up': 'fade-in-up 0.4s ease-out both',
         'fade-in': 'fade-in 0.8s ease-out both',
         kenburns: 'kenburns 32s ease-out both',
