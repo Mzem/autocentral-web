@@ -73,7 +73,29 @@ export default function AcFooter({
               <Label>{"Guide d'achat"}</Label>
             </Link>
           </nav>
-          <p>© {new Date().getFullYear()} Autocentral · Tous droits réservés</p>
+          {/* The admin's shortcuts, which look like plain text on purpose. Both
+              pages ask for the admin key: nothing is protected by hiding them. */}
+          <p>
+            <Link
+              href='/login'
+              prefetch={false}
+              rel='nofollow'
+              tabIndex={-1}
+              className='cursor-text'
+            >
+              © {new Date().getFullYear()} Autocentral
+            </Link>
+            {' · '}
+            <Link
+              href='/stats'
+              prefetch={false}
+              rel='nofollow'
+              tabIndex={-1}
+              className='cursor-text'
+            >
+              Tous droits réservés
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

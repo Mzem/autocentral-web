@@ -9,7 +9,6 @@ import type {
   ModelListItem
 } from '../../../../api/services/car-model.service'
 import { lightPhoto } from '../../../_lib/lightPhoto'
-import { PARTNERS_PHONE } from '../../../_lib/site'
 import { MAX_AD_PHOTOS, TRAP_FIELD } from '../../../_lib/submittedAd'
 import { Color, Fuel, fuelLabel, regionsSelect } from '../../../types'
 import ImagesEditor from '../../tunisiancars/ImagesEditor'
@@ -444,10 +443,6 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
         />
       </div>
 
-      <p className='mt-4 text-xs leading-relaxed text-ink-500'>
-        Votre numéro est affiché sur l&apos;annonce. Pour la modifier ou la
-        retirer, écrivez-nous sur WhatsApp au {PARTNERS_PHONE.display}.
-      </p>
       {error && (
         <p role='alert' className='mt-3 text-sm font-semibold text-danger'>
           {error}

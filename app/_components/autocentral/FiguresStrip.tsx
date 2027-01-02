@@ -54,7 +54,7 @@ export default function FiguresStrip({ data }: { data?: HomeFigures }) {
     </ul>
   )
   return (
-    <div className='overflow-hidden bg-brand-500 pt-0.5 text-[0.72rem] font-semibold leading-[1.125rem] text-white motion-reduce:overflow-x-auto'>
+    <div className='overflow-hidden bg-brand-500 text-[0.72rem] font-semibold leading-5 text-white motion-reduce:overflow-x-auto'>
       {/* As wide as both lists: half of it is exactly one list. */}
       <div
         className='flex w-max min-w-[200%] animate-strip hover:[animation-play-state:paused] motion-reduce:animate-none'
