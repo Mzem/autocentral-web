@@ -14,8 +14,9 @@ import {
   CarPriceEstimate,
   generateCarPostsQueryParams
 } from '../../../api/services/car-posts.service'
-import { carModels, Fuel, fuelLabel } from '../../types'
+import { Fuel, fuelLabel } from '../../types'
 import { dotNumber } from '../../helpers'
+import { useMakes, useModels } from '../../_lib/carCatalog'
 import {
   estimateCarLabel,
   estimateQueryString,
@@ -27,13 +28,25 @@ import { AC_URL } from '../../_lib/site'
 import MakeOptions from '../MakeOptions'
 import CarPostCard from './CarPostCard'
 
+const OTHER = 'other'
+
 /** A listing's make / model in the select's own spelling when it has one
- *  (case-insensitive), else kept as is (added as an extra option). */
-function canonical(value: string | undefined, options: string[]): string {
-  const v = (value ?? '').trim()
-  if (!v) return ''
-  return options.find((o) => o.toLowerCase() === v.toLowerCase()) ?? v
+ *  ("Classe C" is "C"), else kept as is (added as an extra option). */
+function canonical(value: string, options: string[]): string {
+  const plain = (text: string) =>
+    text
+      .trim()
+      .toLowerCase()
+      .replace(/^classe? /, '')
+  return options.find((o) => plain(o) === plain(value)) ?? value.trim()
 }
+
+/** "Stonic (KX1)" → "Stonic", "Gol - Saveiro" → "Gol": what ads say. */
+const firstName = (model: string) =>
+  model
+    .split(/[()/]|\s-\s/)
+    .map((name) => name.trim())
+    .find(Boolean) ?? model
 
 // `focus:!rounded-lg` / `focus:ring-0`: legacy global rules square the inputs
 // on focus and the forms plugin adds its own blue ring.
@@ -64,17 +77,10 @@ export default function EstimateTool({
   const [similar, setSimilar] = useState<CarPostListItem[]>([])
   const resultRef = useRef<HTMLDivElement | null>(null)
 
-  const initialMake = canonical(
-    initial.make,
-    carModels.map((c) => c.make)
-  )
-  const [make, setMake] = useState(initialMake)
-  const [model, setModel] = useState(
-    canonical(
-      initial.model,
-      carModels.find((c) => c.make === initialMake)?.models ?? []
-    )
-  )
+  const [pickedMake, setMake] = useState(initial.make ?? '')
+  const [pickedModel, setModel] = useState(initial.model ?? '')
+  // Not in the list: typed.
+  const [otherModel, setOtherModel] = useState('')
   const [year, setYear] = useState(initial.year ?? '')
   const [km, setKm] = useState(initial.km ?? '')
   const [cv, setCv] = useState(initial.cv ?? '')
@@ -89,21 +95,30 @@ export default function EstimateTool({
 
   // A make / model / fuel from a listing may be missing from the lists: keep
   // it selectable rather than silently dropping it.
-  const listedMakes = carModels.map((c) => c.make)
+  const { makes: listedMakes } = useMakes()
+  const makeNames = listedMakes.map(({ name }) => name)
+  const make = canonical(pickedMake, makeNames)
   const makes =
-    make && !listedMakes.includes(make) ? [make, ...listedMakes] : listedMakes
-  const listedModels = carModels.find((c) => c.make === make)?.models ?? []
+    make && !makeNames.includes(make) ? [make, ...makeNames] : makeNames
+  const listedModels = useModels(listedMakes.find((m) => m.name === make)?.id)
+  // Nothing to load for a make that is not listed: its model can be typed.
+  const isReady =
+    !!listedModels ||
+    (!!make && makeNames.length > 0 && !makeNames.includes(make))
+  const modelNames = (listedModels ?? []).map(({ modelName }) => modelName)
+  const model =
+    pickedModel === OTHER ? OTHER : canonical(pickedModel, modelNames)
   const models =
-    model && !listedModels.includes(model)
-      ? [model, ...listedModels]
-      : listedModels
+    model && model !== OTHER && !modelNames.includes(model)
+      ? [model, ...modelNames]
+      : modelNames
   const listedFuels: string[] = Object.values(Fuel)
   const fuels =
     fuel && !listedFuels.includes(fuel) ? [...listedFuels, fuel] : listedFuels
 
   const current = (): EstimateParams => ({
     make,
-    model,
+    model: model === OTHER ? otherModel.trim() : model,
     year,
     km,
     cv,
@@ -139,7 +154,7 @@ export default function EstimateTool({
       // (make/model aren't standalone filters), so search "make model".
       const qp = generateCarPostsQueryParams({
         page: 1,
-        q: `${p.make} ${p.model}`,
+        q: `${p.make} ${firstName(p.model ?? '')}`,
         minYear: Number(p.year) - 4,
         maxYear: Number(p.year) + 4,
         includeRemoved: true
@@ -259,7 +274,7 @@ export default function EstimateTool({
             <span className={labelCls}>Modèle</span>
             <select
               value={model}
-              disabled={!models.length}
+              disabled={!isReady && !models.length}
               onChange={(e) => setModel(e.target.value)}
               className={inputCls}
             >
@@ -269,8 +284,20 @@ export default function EstimateTool({
                   {m}
                 </option>
               ))}
+              {isReady && <option value={OTHER}>Autre modèle</option>}
             </select>
           </label>
+          {model === OTHER && (
+            <label className='block'>
+              <span className={labelCls}>Nom du modèle</span>
+              <input
+                maxLength={60}
+                value={otherModel}
+                onChange={(e) => setOtherModel(e.target.value)}
+                className={inputCls}
+              />
+            </label>
+          )}
           {field('Année', year, setYear, 'ex. 2018')}
           {field('Kilométrage', km, setKm, 'ex. 120000')}
           {field('Puissance (CV)', cv, setCv, 'ex. 7')}

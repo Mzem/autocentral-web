@@ -4,10 +4,10 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalculator, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import type {
-  CarModelsByMake,
   Engine,
   ModelListItem
 } from '../../../../api/services/car-model.service'
+import { useMakes, useModels } from '../../../_lib/carCatalog'
 import { estimationPath } from '../../../_lib/estimate'
 import { lightPhoto } from '../../../_lib/lightPhoto'
 import { MAX_AD_PHOTOS, TRAP_FIELD } from '../../../_lib/submittedAd'
@@ -72,8 +72,7 @@ function Field({
  * is not there). The ad is only online once the site admin has accepted it.
  */
 export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
-  const [makes, setMakes] = useState<{ id: string; name: string }[]>([])
-  const [catalog, setCatalog] = useState<CarModelsByMake | null>(null)
+  const { makes, failed } = useMakes()
   const [files, setFiles] = useState<File[]>([])
   const [form, setForm] = useState({
     makeId: '',
@@ -99,29 +98,15 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
     setForm((f) => ({ ...f, ...fields }))
 
   useEffect(() => {
-    fetch('/api/ad-makes')
-      .then((res) => res.json())
-      .then(setMakes)
-      .catch(() => setError('Chargement impossible, réessayez plus tard.'))
-  }, [])
+    if (failed) setError('Chargement impossible, réessayez plus tard.')
+  }, [failed])
 
   const { makeId } = form
-  useEffect(() => {
-    setCatalog(null)
-    if (!makeId) return
-    let isCurrent = true
-    fetch(`/api/car-models?makeId=${encodeURIComponent(makeId)}`)
-      .then((res) => res.json())
-      .catch(() => ({ models: [] }))
-      .then((loaded) => isCurrent && setCatalog(loaded))
-    return () => {
-      isCurrent = false
-    }
-  }, [makeId])
+  const models = useModels(makeId)
 
   const isOtherModel = form.modelName === OTHER
   const generations = enginesOf(
-    catalog?.models.find((m) => m.modelName === form.modelName),
+    models?.find((m) => m.modelName === form.modelName),
     form.year
   )
   const engine = generations
@@ -246,7 +231,7 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
         <Field label='Modèle *'>
           <select
             required
-            disabled={!catalog}
+            disabled={!models}
             value={form.modelName}
             onChange={(e) =>
               set({ modelName: e.target.value, engineId: '', fuel: '', cv: '' })
@@ -254,7 +239,7 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
             className={inputCls}
           >
             {empty}
-            {catalog?.models.map(({ modelName }) => (
+            {models?.map(({ modelName }) => (
               <option key={modelName} value={modelName}>
                 {modelName}
               </option>
