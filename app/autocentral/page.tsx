@@ -27,8 +27,6 @@ import {
 import FiguresStrip from '../_components/autocentral/FiguresStrip'
 import AddAdButton from '../_components/autocentral/submit-ad/AddAdButton'
 import CarPostCard from '../_components/car-posts/CarPostCard'
-import AddCarButton from '../_components/tunisiancars/AddCarButton'
-import FacebookSyncButton from '../_components/tunisiancars/FacebookSyncButton'
 import { acPageMetadata } from '../_lib/site-metadata'
 
 // Same page for every visitor: render once, refresh every 5 minutes.
@@ -216,12 +214,6 @@ export default async function AutocentralHome() {
               <FontAwesomeIcon icon={faStore} className='h-4 w-4' />
               Vendeurs partenaires
             </Link>
-          </div>
-
-          {/* Only rendered for a logged-in merchant. */}
-          <div className='mt-4 flex flex-wrap justify-end gap-2 empty:hidden'>
-            <FacebookSyncButton />
-            <AddCarButton />
           </div>
 
           {posts.length > 0 && (
