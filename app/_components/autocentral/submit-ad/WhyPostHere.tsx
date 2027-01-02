@@ -7,10 +7,13 @@ const REASONS = [
   { icon: faCircleCheck, text: '100% gratuit' }
 ]
 
-/** Top of the ad form: an ad posted here is listed before the other sites. */
+/**
+ * Top of the ad form: an ad posted here is listed before the other sites. The
+ * negative margins cancel the padding of the modal, to fill its width.
+ */
 export default function WhyPostHere() {
   return (
-    <div className='relative mb-5 overflow-hidden rounded-xl bg-gradient-to-br from-black via-brand-600 to-brand-500 p-4 text-white'>
+    <div className='relative -mx-4 -mt-4 mb-5 overflow-hidden bg-gradient-to-br from-black via-brand-600 to-brand-500 p-4 text-white sm:-mx-6 sm:px-6'>
       <div
         aria-hidden='true'
         className='pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-brand-400/40 blur-3xl'
