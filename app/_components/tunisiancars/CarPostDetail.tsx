@@ -38,6 +38,11 @@ import DetailGallery from './DetailGallery'
 import CarPostCard from '../car-posts/CarPostCard'
 import { OFFLINE_LABELS } from '../car-posts/CarImage'
 
+// The guide and new-car cards: what follows them stays close, all three being
+// on white.
+const isLink = (band?: { key: string }) =>
+  band?.key === 'guide' || band?.key === 'new-version'
+
 // A usable phone/whatsapp number: not blank, not a malformed "+216undefined"
 // style value, and with at least a handful of real digits.
 const isValid = (v: unknown) => {
@@ -474,7 +479,7 @@ function Content({ post }: { post: CarPost }) {
       dark: false,
       node: (
         <>
-          <h2 className='mb-6 text-xl font-extrabold tracking-tight'>
+          <h2 className='mb-4 text-xl font-extrabold tracking-tight'>
             Véhicules similaires
           </h2>
           {/* Standard (non-admin) cards - 2 per row then 1, like ShowroomCars. */}
@@ -496,14 +501,22 @@ function Content({ post }: { post: CarPost }) {
           Annonce {OFFLINE_LABELS[post.offline].toLowerCase()} (vue admin)
         </p>
       )}
-      {bands.map((band) => (
+      {bands.map((band, i) => (
         <section
           key={band.key}
           className={
             band.dark ? 'bg-ink-950 text-white' : 'bg-white text-ink-950'
           }
         >
-          <div className='mx-auto w-full max-w-2xl px-4 py-6 lg:py-8'>
+          <div
+            className={`mx-auto w-full max-w-2xl px-4 ${
+              !isLink(bands[i - 1])
+                ? 'pt-6 lg:pt-8'
+                : isLink(band)
+                ? ''
+                : 'pt-3'
+            } ${isLink(band) && bands[i + 1] ? 'pb-3' : 'pb-6 lg:pb-8'}`}
+          >
             {band.node}
           </div>
         </section>
