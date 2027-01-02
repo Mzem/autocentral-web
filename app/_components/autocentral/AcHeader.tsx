@@ -22,6 +22,7 @@ export default function AcHeader({
   hasAuctions: boolean
 }) {
   const [isScrolled, setIsScrolled] = useState(false)
+  const [hasBell, setHasBell] = useState(false)
   // Prerendered pages see the internal "/autocentral/…" path, the browser the
   // clean one: normalise so the active state hydrates identically.
   const path = visiblePath(usePathname())
@@ -49,8 +50,21 @@ export default function AcHeader({
           <img
             src='/autocentral/logo_wordmark.svg'
             alt='Autocentral'
-            className='h-[22px] w-auto transition-opacity hover:opacity-80 sm:h-6 lg:h-7 [@media(max-width:349px)]:h-[18px]'
+            className={`w-auto transition-opacity hover:opacity-80 ${
+              // On a phone, four entries and the bell of the admin leave it
+              // very little room.
+              hasBell
+                ? 'h-3 md:h-6 lg:h-7 [@media(max-width:349px)]:hidden'
+                : 'h-[22px] sm:h-6 lg:h-7 [@media(max-width:349px)]:h-[18px]'
+            }`}
           />
+          {hasBell && (
+            <img
+              src='/autocentral/favicon.svg'
+              alt='Autocentral'
+              className='hidden h-5 w-auto [@media(max-width:349px)]:block'
+            />
+          )}
         </Link>
 
         <nav
@@ -80,7 +94,7 @@ export default function AcHeader({
               </span>
             </Link>
           ))}
-          <NotificationBell />
+          <NotificationBell onShown={setHasBell} />
         </nav>
       </header>
     </div>

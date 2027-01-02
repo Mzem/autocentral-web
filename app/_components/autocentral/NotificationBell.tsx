@@ -46,7 +46,12 @@ const date = new Intl.DateTimeFormat('fr-FR', {
 })
 
 /** Bell of the header: only for the site admin, whose key the API accepts. */
-export default function NotificationBell() {
+export default function NotificationBell({
+  onShown
+}: {
+  /** Tells the header whether it has to make room for the bell. */
+  onShown: (isShown: boolean) => void
+}) {
   const { key } = useMerchantKey()
   const path = usePathname()
   const [data, setData] = useState<Notifications | null>(null)
@@ -119,6 +124,9 @@ export default function NotificationBell() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [isOpen])
+
+  const isShown = !!key && !!data
+  useEffect(() => onShown(isShown), [isShown, onShown])
 
   if (!key || !data) return null
 
