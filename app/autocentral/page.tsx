@@ -19,11 +19,13 @@ import {
   CarPostListItem,
   getFeaturedCarPosts
 } from '../../api/services/car-posts.service'
+import { getHomeFigures } from '../../api/services/home-figures.service'
 import {
   getStarredMerchants,
   type StarredMerchant
 } from '../../api/services/merchants.service'
-import ConnectPageLink from '../_components/autocentral/ConnectPageLink'
+import FiguresStrip from '../_components/autocentral/FiguresStrip'
+import AddAdButton from '../_components/autocentral/submit-ad/AddAdButton'
 import CarPostCard from '../_components/car-posts/CarPostCard'
 import AddCarButton from '../_components/tunisiancars/AddCarButton'
 import FacebookSyncButton from '../_components/tunisiancars/FacebookSyncButton'
@@ -48,6 +50,10 @@ const highlights = (
   ...(hasAuctions ? [{ icon: faGavel, title: 'Enchères de la douane' }] : []),
   { icon: faCircleCheck, title: '100% gratuit' }
 ]
+
+/** The two buttons under the hero, on one line even on a small phone. */
+const actionCls =
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-3 text-[0.8rem] font-semibold text-white transition-colors xs:px-2 xs:text-[0.7rem] md:px-5 md:text-sm'
 
 /** Link to the search engine, which also covers the other sites. */
 function OtherSellersLink() {
@@ -134,10 +140,11 @@ function PostsGrid({
 
 export default async function AutocentralHome() {
   // API unreachable: the home still renders, without the listings.
-  const [posts, sellers, auctions] = await Promise.all([
+  const [posts, sellers, auctions, figures] = await Promise.all([
     getFeaturedCarPosts(revalidate).catch(() => []),
     getStarredMerchants(revalidate).catch(() => []),
-    getAuctions(revalidate)
+    getAuctions(revalidate),
+    getHomeFigures(revalidate)
   ])
 
   return (
@@ -192,15 +199,19 @@ export default async function AutocentralHome() {
         </div>
       </section>
 
+      <FiguresStrip data={figures} />
+
       {/* ───────── Mis en avant par l'admin (fond blanc) ─────────
           Les annonces étoilées, puis une section par vendeur étoilé. */}
       <section className='bg-white text-ink-950'>
-        <div className='mx-auto w-[92%] py-6 xl:max-w-6xl lg:py-10'>
-          <div className='flex flex-wrap justify-center gap-2'>
-            <ConnectPageLink />
+        <div className='mx-auto w-[92%] pb-6 pt-4 xl:max-w-6xl lg:pb-10 lg:pt-5'>
+          <div className='flex justify-center gap-2'>
+            <AddAdButton
+              className={`${actionCls} bg-brand-500 hover:bg-brand-600`}
+            />
             <Link
               href='/vendeurs'
-              className='inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-ink-950 px-2.5 py-3 text-[0.8rem] font-semibold xs:px-2 xs:text-xs md:px-4 md:text-sm text-white transition-colors hover:bg-ink-800'
+              className={`${actionCls} bg-ink-950 hover:bg-ink-800`}
             >
               <FontAwesomeIcon icon={faStore} className='h-4 w-4' />
               Vendeurs partenaires
@@ -208,13 +219,13 @@ export default async function AutocentralHome() {
           </div>
 
           {/* Only rendered for a logged-in merchant. */}
-          <div className='mt-5 flex flex-wrap justify-end gap-2 empty:hidden'>
+          <div className='mt-4 flex flex-wrap justify-end gap-2 empty:hidden'>
             <FacebookSyncButton />
             <AddCarButton />
           </div>
 
           {posts.length > 0 && (
-            <div className='mt-8'>
+            <div className='mt-4 lg:mt-5'>
               <h2 className='inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand-500'>
                 <FontAwesomeIcon icon={faStar} className='h-4 w-4' />
                 Annonces à la une

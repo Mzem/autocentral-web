@@ -167,6 +167,11 @@ const config: Config = {
           '50%': { transform: 'translate3d(6%, 5%, 0) scale(1.4)' },
           '100%': { transform: 'translate3d(-6%, -4%, 0) scale(1.25)' }
         },
+        // Endless line: the content is there twice.
+        strip: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' }
+        },
         // A "VENDU" stamp that slams in, shakes, then fades away.
         'sold-stamp': {
           '0%': { opacity: '0', transform: 'scale(1.5) rotate(-5deg)' },
@@ -187,6 +192,7 @@ const config: Config = {
         'fade-in-up': 'fade-in-up 0.4s ease-out both',
         'fade-in': 'fade-in 0.8s ease-out both',
         kenburns: 'kenburns 32s ease-out both',
+        strip: 'strip 40s linear infinite',
         halo: 'halo 16s ease-in-out infinite',
         'sold-stamp': 'sold-stamp 1.3s ease-out forwards'
       }

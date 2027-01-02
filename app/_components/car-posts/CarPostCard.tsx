@@ -18,7 +18,7 @@ import { CarPostListItem } from '../../../api/services/car-posts.service'
 import { dotNumber, NO_PRICE_TEXT, noPriceText } from '../../helpers'
 import { fuelLabel } from '../../types'
 import { whatsappNumber } from '../../_lib/merchant-contact'
-import { AC_URL, isPartnerSeller } from '../../_lib/site'
+import { AC_URL, isPartnerSeller, PRIVATE_SELLERS_ID } from '../../_lib/site'
 import AdminCarControls from '../tunisiancars/AdminCarControls'
 import CallButton from '../tunisiancars/CallButton'
 import WhatsAppButton from '../tunisiancars/WhatsAppButton'
@@ -29,8 +29,8 @@ import EstimateButton from './EstimateButton'
 /**
  * Standard listing card - the one used on the /annonces feed: a 4:3 photo with
  * the price + market-price symbol, then a black spec panel. For a logged-in
- * admin, the listings of the featured and connected sellers carry the star /
- * edit / delete controls.
+ * admin, the listings of the featured, connected and private sellers carry the
+ * star / edit / delete controls.
  *
  * Partner listings also carry the seller's contact: an "Appeler" pill on the
  * photo and the region - as the Tunisian Cars showroom cards do. Every other
@@ -65,6 +65,8 @@ export default function CarPostCard({
       </span>
     ) : null
 
+  const hasAdminControls =
+    isPartnerSeller(post.merchant) || post.merchant?.id === PRIVATE_SELLERS_ID
   const removed = !!post.isRemoved || !!post.offline
   const partner = !removed && post.isPartner
   const region = partner ? post.region?.name : undefined
@@ -154,7 +156,7 @@ export default function CarPostCard({
         )}
 
         {/* Star / edit / delete - only rendered for a logged-in merchant. */}
-        {partner && isPartnerSeller(post.merchant) && (
+        {partner && hasAdminControls && (
           // Keyed: React drops the key of this card when it is rendered on the
           // server, and a neighbour would inherit the state of the controls.
           <AdminCarControls

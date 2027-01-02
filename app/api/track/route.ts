@@ -1,6 +1,6 @@
-import { createHmac } from 'crypto'
 import { NextRequest } from 'next/server'
 import { apiPost } from '../../../api/apiClient'
+import { dailyHash, requestIp } from '../_visitor'
 
 const TYPES = ['view', 'call', 'whatsapp', 'source']
 const BOTS =
@@ -33,15 +33,7 @@ export async function POST(req: NextRequest) {
   if (typeof type !== 'string' || !TYPES.includes(type)) return done
   if (!postId && !merchantId) return done
 
-  const ip =
-    req.headers.get('x-real-ip') ??
-    req.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
-    ''
-  const day = new Date().toISOString().slice(0, 10)
-  const visitor = createHmac('sha256', process.env.API_KEY ?? '')
-    .update(`${day}|${ip}|${userAgent}`)
-    .digest('hex')
-    .slice(0, 32)
+  const visitor = dailyHash(`${requestIp(req)}|${userAgent}`)
 
   try {
     await apiPost('lead-events', {

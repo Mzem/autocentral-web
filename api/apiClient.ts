@@ -28,12 +28,15 @@ export async function apiGet<T>(
 
 export async function apiPost<T = void>(
   path: string,
-  payload: { [key: string]: any }
+  payload: { [key: string]: any },
+  /** Key of a logged-in admin. */
+  authKey?: string
 ): Promise<{ content: T; headers: Headers }> {
   const headers = new Headers({
     'X-API-KEY': apiKey,
     'content-type': 'application/json'
   })
+  if (authKey) headers.set('X-AUTH-KEY', authKey)
 
   const reqInit: RequestInit = {
     method: 'POST',
@@ -100,12 +103,15 @@ export async function apiPatch(
 
 export async function apiDelete(
   path: string,
-  payload?: { [key: string]: any }
+  payload?: { [key: string]: any },
+  /** Key of a logged-in admin. */
+  authKey?: string
 ): Promise<void> {
   const headers = new Headers({
     'X-API-KEY': apiKey,
     'content-type': 'application/json'
   })
+  if (authKey) headers.set('X-AUTH-KEY', authKey)
 
   await fetchNoContent(`${apiURL}/${path}`, {
     method: 'DELETE',

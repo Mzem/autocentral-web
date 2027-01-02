@@ -8,6 +8,7 @@ import '../../_lib/fontawesome'
 import { acNavLinks } from '../../_lib/nav'
 import { visiblePath } from '../../_lib/site'
 import Label from '../Label'
+import NotificationBell from './NotificationBell'
 
 /**
  * Header of autocentral.tn: the logo and its entries (search engine, price
@@ -79,6 +80,7 @@ export default function AcHeader({
               </span>
             </Link>
           ))}
+          <NotificationBell />
         </nav>
       </header>
     </div>

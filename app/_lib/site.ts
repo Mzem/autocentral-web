@@ -40,6 +40,9 @@ export const isPartnerSeller = (merchant?: {
   isConnected?: boolean
 }): boolean => isFeaturedMerchant(merchant?.id) || !!merchant?.isConnected
 
+/** Seller of the ads sent by the visitors, without a page of its own. */
+export const PRIVATE_SELLERS_ID = 'vendeurs-particuliers'
+
 /** Test accounts: their page stays reachable but out of search engines. */
 export const NOINDEX_MERCHANT_IDS: readonly string[] = [
   'testeur',

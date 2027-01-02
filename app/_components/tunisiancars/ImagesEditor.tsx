@@ -30,12 +30,15 @@ export default function ImagesEditor({
   initialUrls = [],
   max,
   onSave,
-  onChange
+  onChange,
+  prepare
 }: {
   initialUrls?: string[]
   max: number
   onSave?: (order: string[], files: File[]) => Promise<void>
   onChange?: (files: File[]) => void
+  /** Makes each added photo lighter: no size limit for the visitor then. */
+  prepare?: (file: File) => Promise<File>
 }) {
   const [items, setItems] = useState<Item[]>(() =>
     initialUrls
@@ -44,6 +47,7 @@ export default function ImagesEditor({
   )
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const [preparing, setPreparing] = useState(false)
 
   // Report the ordered new files to the parent (create mode), always latest.
   const onChangeRef = useRef(onChange)
@@ -56,9 +60,42 @@ export default function ImagesEditor({
 
   const touch = () => setDirty(true)
 
+  const append = (added: File[]) => {
+    if (added.length === 0) return
+    setItems((prev) => [
+      ...prev,
+      ...added.map((f, i) => ({
+        key: `f-${Date.now()}-${i}`,
+        file: f,
+        preview: URL.createObjectURL(f)
+      }))
+    ])
+    touch()
+  }
+
+  /** One after the other: a phone can't decode many big photos at once. */
+  const addPrepared = async (picked: File[]) => {
+    if (!prepare) return
+    setPreparing(true)
+    const ready: File[] = []
+    const unreadable: string[] = []
+    for (const file of picked.slice(0, Math.max(0, max - items.length))) {
+      try {
+        ready.push(await prepare(file))
+      } catch {
+        unreadable.push(file.name)
+      }
+    }
+    setPreparing(false)
+    append(ready)
+    if (unreadable.length > 0)
+      alert(`Photo(s) illisible(s) :\n${unreadable.join('\n')}`)
+  }
+
   const addFiles = (fl: FileList | null) => {
     if (!fl) return
     const picked = Array.from(fl)
+    if (prepare) return void addPrepared(picked)
     // Reject anything over the cap and tell the user exactly which files.
     const tooBig = picked.filter((f) => f.size > MAX_IMAGE_BYTES)
     if (tooBig.length > 0) {
@@ -71,17 +108,7 @@ export default function ImagesEditor({
       )
     }
     const room = Math.max(0, max - items.length)
-    const toAdd = picked.filter((f) => f.size <= MAX_IMAGE_BYTES).slice(0, room)
-    if (toAdd.length === 0) return
-    setItems((prev) => [
-      ...prev,
-      ...toAdd.map((f, i) => ({
-        key: `f-${Date.now()}-${i}`,
-        file: f,
-        preview: URL.createObjectURL(f)
-      }))
-    ])
-    touch()
+    append(picked.filter((f) => f.size <= MAX_IMAGE_BYTES).slice(0, room))
   }
 
   const remove = (key: string) => {
@@ -198,13 +225,20 @@ export default function ImagesEditor({
         {items.length < max && (
           <label className='flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-ink-300 text-ink-400 hover:border-brand-500 hover:text-brand-500'>
             <FontAwesomeIcon icon={faPlus} className='h-5 w-5' />
-            <span className='mt-1 text-[10px]'>Ajouter</span>
+            <span className='mt-1 text-[10px]'>
+              {preparing ? 'Patientez…' : 'Ajouter'}
+            </span>
             <input
               type='file'
               accept='image/*'
               multiple
+              disabled={preparing}
               className='hidden'
-              onChange={(e) => addFiles(e.target.files)}
+              onChange={(e) => {
+                addFiles(e.target.files)
+                // Lets the same photo be picked again after a removal.
+                e.target.value = ''
+              }}
             />
           </label>
         )}
@@ -212,8 +246,8 @@ export default function ImagesEditor({
 
       <div className='mt-2 flex flex-wrap items-center justify-between gap-2'>
         <p className='text-xs text-ink-500'>
-          {items.length}/{max} · la 1ère photo est la principale · max{' '}
-          {MAX_IMAGE_MB} Mo/photo
+          {items.length}/{max} · la 1ère photo est la principale
+          {!prepare && ` · max ${MAX_IMAGE_MB} Mo/photo`}
         </p>
         {onSave && (
           <button

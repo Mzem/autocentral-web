@@ -199,8 +199,8 @@ function SellerTags({ seller }: { seller: SellerStats }) {
 
 /**
  * Views and contact clicks per seller. An account sees its own sellers; the
- * super admin (`tunisian-cars`) sees every professional seller and can search
- * them by name, which filters every figure of the page. Ticking a seller fills
+ * super admin (`tunisian-cars`) sees every seller (the private ones as a single
+ * line, "Vendeurs particuliers") and can search them by name, which filters every figure of the page. Ticking a seller fills
  * the search with it and hides the others until it is unticked.
  */
 export default function LeadStatsView() {
@@ -276,8 +276,8 @@ export default function LeadStatsView() {
             setDraft(e.target.value)
           }}
           maxLength={100}
-          aria-label='Rechercher un vendeur pro'
-          placeholder='Rechercher un vendeur pro'
+          aria-label='Rechercher un vendeur'
+          placeholder='Rechercher un vendeur'
           className='mb-6 w-full max-w-md rounded-lg bg-white/10 px-3 py-2 text-base placeholder:text-white/50 sm:text-sm'
         />
       )}

@@ -28,7 +28,7 @@ export interface CarModel {
   guidePath?: string
 }
 
-interface Engine {
+export interface Engine {
   id: string
   type?: string
   year: string
@@ -36,6 +36,7 @@ interface Engine {
   cylinder?: string
   fuel?: string
   hp?: number
+  cv?: number
 }
 interface ModelYearListItem {
   year: string
