@@ -1,3 +1,5 @@
+import { MY_AD_PATH } from '../../_lib/ownerAd'
+
 const GTM_ID = 'GTM-WCL5QGNS'
 const GA_ID = 'G-NP3EXHPXDR'
 
@@ -12,6 +14,8 @@ const GA_ID = 'G-NP3EXHPXDR'
  *
  * Analytics has its own queue (`gaLayer`): in the `dataLayer` of Tag Manager,
  * its `config` command made Tag Manager download gtag.js a second time.
+ *
+ * Never on the page of a personal link: its address is the key of the ad.
  */
 export default function AnalyticsTags() {
   return (
@@ -32,7 +36,7 @@ gtag('config', '${GA_ID}');
     d.head.appendChild(s);
   }
   function start(){
-    if (started) return;
+    if (started || w.location.pathname === '${MY_AD_PATH}') return;
     started = true;
     w.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     load('gtm.js?id=${GTM_ID}');

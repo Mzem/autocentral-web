@@ -25,12 +25,16 @@ export async function GET(req: NextRequest, context: Context) {
   }
 }
 
-/** Publishes it. */
+/** Publishes it, and returns the key of the seller's personal link. */
 export async function POST(req: NextRequest, context: Context) {
   try {
-    await apiPost(`${pathOf(context)}/publish`, {}, authKeyOf(req))
+    const { content } = await apiPost<{ token: string }>(
+      `${pathOf(context)}/publish`,
+      {},
+      authKeyOf(req)
+    )
     revalidateSellers()
-    return new Response(null, { status: 204 })
+    return Response.json(content)
   } catch (e) {
     return apiErrorResponse(e)
   }

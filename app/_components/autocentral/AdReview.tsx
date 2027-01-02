@@ -15,6 +15,7 @@ import { AD_REVIEWED_EVENT, type SubmittedAd } from '../../_lib/submittedAd'
 import { useMerchantKey } from '../../_lib/useMerchantKey'
 import { fuelLabel } from '../../types'
 import DetailGallery from '../tunisiancars/DetailGallery'
+import OwnerLink from './OwnerLink'
 import { LoginLink } from './PendingAds'
 
 const buttonCls =
@@ -30,6 +31,12 @@ export default function AdReview({ id }: { id: string }) {
   const [ad, setAd] = useState<SubmittedAd>()
   const [error, setError] = useState('')
   const [isBusy, setIsBusy] = useState(false)
+  /** Just published: its seller gets a personal link. */
+  const [published, setPublished] = useState<{
+    token: string
+    phone?: string
+    car: string
+  }>()
 
   useEffect(() => {
     if (!key) return
@@ -61,8 +68,18 @@ export default function AdReview({ id }: { id: string }) {
       method: status === 'published' ? 'POST' : 'DELETE',
       headers: { 'x-auth-key': key }
     }).catch(() => null)
+    const answer =
+      res?.ok && status === 'published'
+        ? await res.json().catch(() => null)
+        : null
     setIsBusy(false)
     if (res?.ok) {
+      if (answer?.token)
+        setPublished({
+          token: answer.token,
+          phone: ad.phone,
+          car: `${ad.make} ${ad.model}`
+        })
       setAd({ id: ad.id, submittedAt: ad.submittedAt, status })
       window.dispatchEvent(new Event(AD_REVIEWED_EVENT))
     } else if (res?.status === 404)
@@ -102,7 +119,7 @@ export default function AdReview({ id }: { id: string }) {
       {error && <p className='mt-4 text-sm text-brand-300'>{error}</p>}
 
       {ad && ad.status !== 'pending' && (
-        <p className='mt-6 rounded-lg bg-white/5 p-5 text-sm ring-1 ring-white/10'>
+        <div className='mt-6 rounded-lg bg-white/5 p-5 text-sm ring-1 ring-white/10'>
           {ad.status === 'published' ? (
             <>
               Annonce publiée.{' '}
@@ -110,11 +127,22 @@ export default function AdReview({ id }: { id: string }) {
               <a href={`/annonces/${ad.id}`} className='font-bold underline'>
                 Voir l&apos;annonce
               </a>
+              {published ? (
+                <OwnerLink id={ad.id} {...published} />
+              ) : (
+                <p className='mt-3 text-white/70'>
+                  Pour envoyer un lien à son vendeur :{' '}
+                  <Link href='/a-valider/publiees' className='underline'>
+                    annonces publiées
+                  </Link>
+                  .
+                </p>
+              )}
             </>
           ) : (
             'Annonce supprimée, avec ses photos et son numéro.'
           )}
-        </p>
+        </div>
       )}
 
       {ad?.status === 'pending' && (

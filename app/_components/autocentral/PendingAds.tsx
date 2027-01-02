@@ -24,7 +24,7 @@ export default function PendingAds() {
 
   return (
     <div className='mx-auto min-h-screen w-[92%] max-w-3xl pb-16 pt-20 text-white'>
-      <h1 className='text-2xl font-extrabold'>Annonces à valider</h1>
+      <AdsTabs current='pending' />
       {ready && !key && <LoginLink />}
       {error && <p className='mt-4 text-sm text-brand-300'>{error}</p>}
       {ads?.length === 0 && (
@@ -65,13 +65,41 @@ export default function PendingAds() {
   )
 }
 
+/** Ads to review, and those already published. */
+export function AdsTabs({ current }: { current: 'pending' | 'published' }) {
+  return (
+    <>
+      <h1 className='text-2xl font-extrabold'>Annonces des particuliers</h1>
+      <nav className='mt-4 flex gap-2'>
+        {(
+          [
+            ['pending', '/a-valider', 'À valider'],
+            ['published', '/a-valider/publiees', 'Publiées']
+          ] as const
+        ).map(([id, href, label]) => (
+          <Link
+            key={id}
+            href={href}
+            aria-current={id === current ? 'page' : undefined}
+            className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+              id === current ? 'bg-white text-black' : 'bg-white/10'
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  )
+}
+
 export function LoginLink() {
   return (
     <p className='mt-4 text-sm text-white/70'>
       <Link href='/login' className='underline'>
         Connectez-vous
       </Link>{' '}
-      pour voir les annonces à valider.
+      pour voir les annonces.
     </p>
   )
 }

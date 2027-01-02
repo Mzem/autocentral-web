@@ -11,9 +11,11 @@ export async function apiGet<T>(
   cacheInSeconds: number = 600,
   tags?: string[],
   /** Key of a logged-in admin. Pass 0 as `cacheInSeconds` with it. */
-  authKey?: string
+  authKey?: string,
+  extraHeaders?: Record<string, string>
 ): Promise<{ content: T; headers: Headers }> {
   const headers = new Headers({
+    ...extraHeaders,
     'X-API-KEY': apiKey
   })
   if (authKey) headers.set('X-AUTH-KEY', authKey)
@@ -87,9 +89,11 @@ export async function apiPut(
 
 export async function apiPatch(
   path: string,
-  payload: { [key: string]: any }
+  payload: { [key: string]: any },
+  extraHeaders?: Record<string, string>
 ): Promise<void> {
   const headers = new Headers({
+    ...extraHeaders,
     'X-API-KEY': apiKey,
     'content-type': 'application/json'
   })
@@ -105,9 +109,11 @@ export async function apiDelete(
   path: string,
   payload?: { [key: string]: any },
   /** Key of a logged-in admin. */
-  authKey?: string
+  authKey?: string,
+  extraHeaders?: Record<string, string>
 ): Promise<void> {
   const headers = new Headers({
+    ...extraHeaders,
     'X-API-KEY': apiKey,
     'content-type': 'application/json'
   })
