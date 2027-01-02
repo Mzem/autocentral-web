@@ -12,6 +12,7 @@ import { lightPhoto } from '../../../_lib/lightPhoto'
 import { MAX_AD_PHOTOS, TRAP_FIELD } from '../../../_lib/submittedAd'
 import { Color, Fuel, fuelLabel, regionsSelect } from '../../../types'
 import ImagesEditor from '../../tunisiancars/ImagesEditor'
+import WhyPostHere from './WhyPostHere'
 
 const OLDEST_YEAR = 1970
 const OTHER = 'other'
@@ -218,6 +219,7 @@ export default function SubmitAdForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={send}>
+      <WhyPostHere />
       <div className='grid grid-cols-2 gap-x-3 gap-y-4'>
         <Field label='Marque *'>
           <select
